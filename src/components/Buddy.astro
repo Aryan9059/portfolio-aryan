@@ -1,0 +1,33 @@
+---
+// A small flame that hides behind a project's logo and leans out when you point at the card. The logo goes in the slot.
+// With `out` it never hides. The parent sets `--tile`, the size of the logo.
+import Flame from './Flame.astro';
+import type { Project } from '../data/projects';
+interface Props { project: Project; out?: boolean }
+const { project: p, out = false } = Astro.props;
+---
+<span class:list={['buddy', { out }]}>
+  {p.twins && <span class="buddy-flame second" aria-hidden="true"><Flame mood={p.mood ?? 'happy'} /></span>}
+  <span class="buddy-flame" aria-hidden="true"><Flame mood={p.mood ?? 'happy'} /></span>
+  <slot />
+</span>
+<style is:global>
+  .buddy { position: relative; isolation: isolate; display: block; width: var(--tile, 5.5rem); }
+  .buddy > [data-icon], .buddy > [data-goal] { position: relative; z-index: 1; display: block; }
+  .buddy-flame { position: absolute; right: 0; bottom: 0; width: 72%; opacity: 0; transform-origin: 50% 100%; transform: scale(0.6); pointer-events: none; transition: transform 420ms cubic-bezier(0.34, 1.5, 0.5, 1), opacity 120ms; }
+  .buddy.out .buddy-flame, article:has(.open:focus-visible) .buddy-flame, article.near .buddy-flame { opacity: 1; transform: translateX(66%) rotate(10deg); }
+  .buddy.out .second, article:has(.open:focus-visible) .second, article.near .second { transform: translateX(118%) rotate(16deg) scale(0.78); }
+  @media (hover: hover) {
+    article:has(.open:hover) .buddy-flame { opacity: 1; transform: translateX(66%) rotate(10deg); }
+    article:has(.open:hover) .second { transform: translateX(118%) rotate(16deg) scale(0.78); }
+  }
+  /* While the page's own logo is still on its way, the flame waits for it. */
+  html.arriving .buddy.out .buddy-flame { opacity: 0; transform: scale(0.6); }
+  /* The Phi Launcher cards are on fire themselves, so their flame is darker. */
+  .phi-launcher .buddy-flame .spirit-body { fill: #c63a0a; }
+
+  @media (prefers-reduced-motion: no-preference) and (hover: hover) {
+    article:has(.open:hover) .buddy > [data-icon] { animation: logo-hop 520ms var(--ease); }
+  }
+  @keyframes logo-hop { 25% { transform: scale(1.08, 0.9); } 55% { transform: translateY(-0.6rem) rotate(-5deg); } 80% { transform: scale(1.04, 0.96); } }
+</style>

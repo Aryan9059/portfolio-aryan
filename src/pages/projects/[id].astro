@@ -1,0 +1,118 @@
+---
+import Base from '../../layouts/Base.astro';
+import Buddy from '../../components/Buddy.astro';
+import Flame from '../../components/Flame.astro';
+import Footer from '../../components/Footer.astro';
+import Logo from '../../components/Logo.astro';
+import Nav from '../../components/Nav.astro';
+import Phone from '../../components/Phone.astro';
+import PlayBadge from '../../components/PlayBadge.astro';
+import ProjectTile from '../../components/ProjectTile.astro';
+import Shot from '../../components/Shot.astro';
+import { projects, type Project } from '../../data/projects';
+import { site } from '../../data/site';
+import focus from '../../assets/shots/focus-mode.webp';
+import home from '../../assets/shots/spaces-3.webp';
+import widgets from '../../assets/shots/styles-3.webp';
+
+export function getStaticPaths() {
+  return projects.map((project, i) => ({ params: { id: project.id }, props: { project, next: projects[(i + 1) % projects.length] } }));
+}
+interface Props { project: Project; next: Project }
+const { project: p, next } = Astro.props;
+---
+<Base title={`${p.name}: ${p.kind} | ${site.name}`} description={p.line} project={p}>
+  <Nav back={{ href: '/projects/', label: 'All projects' }} />
+  <main id="main" class="wrap">
+    <span id="top"></span>
+    <header>
+      <Buddy project={p} out><span data-goal="icon"><Logo project={p} loading="eager" /></span></Buddy>
+      <h1 data-goal="name">{p.name}</h1>
+      <p class="kind">{p.kind}, {p.year}</p>
+      <p class="about">{p.about}</p>
+      <div class="links">
+        {p.store && <PlayBadge href={p.store} app={p.name} />}
+        {p.links.map((l, i) => <a class:list={['btn', { quiet: i > 0 || p.store }]} href={l.href}>{l.text}</a>)}
+        {p.status && <span class="status">{p.status}</span>}
+      </div>
+      <!-- Wide screens: the project's flame, large enough to play with. -->
+      <div class:list={['friend', { twins: p.twins }]} aria-hidden="true">
+        <Flame mood={p.mood ?? 'happy'} alive />
+        {p.twins && <Flame mood={p.mood ?? 'happy'} alive />}
+      </div>
+    </header>
+
+    {p.id === 'phi-launcher' && (
+      <div class="shots grain" data-reveal>
+        <Phone><Shot src={focus} alt="Focus mode: a plain black screen with a clock and six app names" sizes="(max-width: 40rem) 60vw, 19rem" /></Phone>
+        <Phone><Shot src={home} alt="A warm home screen with a large clock between app shortcuts" sizes="(max-width: 40rem) 60vw, 19rem" /></Phone>
+        <Phone><Shot src={widgets} alt="A page of see-through widgets with notes, screen time and music" sizes="(max-width: 40rem) 60vw, 19rem" /></Phone>
+      </div>
+    )}
+
+    <section aria-labelledby="does">
+      <h2 id="does">What it does</h2>
+      <ul class="does">{p.does.map(([title, text]) => <li data-reveal><h3>{title}</h3><p>{text}</p></li>)}</ul>
+    </section>
+
+    <section class="built" aria-labelledby="built">
+      <h2 id="built">How it’s built</h2>
+      <div>
+        {p.built.map((text) => <p>{text}</p>)}
+        <ul class="tools" aria-label="Tools">{p.tools.map((t) => <li>{t}</li>)}</ul>
+      </div>
+    </section>
+
+    <section aria-labelledby="next">
+      <h2 id="next">Next project</h2>
+      <ProjectTile project={next} heading="h3" />
+    </section>
+  </main>
+  <Footer />
+</Base>
+<script>
+  import '../../scripts/scroll';
+  import '../../scripts/reveal';
+</script>
+<style>
+  main { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(4rem, 8vw, 7rem); padding-top: clamp(7rem, 12vw, 10rem); padding-bottom: var(--gap); }
+  #top { position: absolute; top: 0; }
+  header { display: grid; justify-items: start; gap: 1rem; --tile: clamp(5rem, 8vw, 7rem); --tile-bg: var(--card); }
+  header > :global(.buddy) { margin-bottom: 0.75rem; }
+  .friend { display: none; }
+  @media (min-width: 64.01rem) {
+    header { grid-template-columns: minmax(0, 1fr) auto; column-gap: 3rem; }
+    header > :global(*) { grid-column: 1; }
+    header :global(.buddy-flame) { display: none; }
+    header > .friend { grid-column: 2; grid-row: 1 / span 5; align-self: center; display: flex; align-items: flex-end; width: clamp(12rem, 20vw, 19rem); }
+    .twins > :global(svg) { width: 58% !important; }
+    .twins > :global(svg + svg) { width: 42% !important; }
+  }
+  h1 { font-size: clamp(2.75rem, 8.5vw, 7.5rem); font-weight: 600; line-height: 1; letter-spacing: -0.035em; overflow-wrap: anywhere; }
+  .kind { color: var(--flame); font-size: 1.125rem; }
+  .about { max-width: 46ch; font-size: clamp(1.25rem, 1.9vw, 1.625rem); line-height: 1.4; }
+  .links { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin-top: 1rem; }
+  .status { display: grid; place-items: center; min-height: 3.5rem; padding: 0.75rem 1.75rem; border-radius: 1.75rem; box-shadow: inset 0 0 0 1px var(--line); color: var(--dim); }
+
+  .shots { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 17rem)); justify-content: center; gap: clamp(1rem, 4vw, 4rem); padding: clamp(1.5rem, 5vw, 4.5rem) clamp(1.25rem, 4vw, 4rem); overflow: hidden; border-radius: clamp(2rem, 3.2vw, 3rem); background: var(--fire); }
+  .shots > :global(.phone) { z-index: 1; }
+
+  h2 { margin-bottom: clamp(1.5rem, 3vw, 2.5rem); }
+  ul { padding: 0; list-style: none; }
+  .does { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: clamp(1rem, 1.8vw, 1.75rem); }
+  .does li { padding: clamp(1.5rem, 2.5vw, 2.25rem); border-radius: clamp(2rem, 2.6vw, 2.5rem); background: var(--card); }
+  .does h3 { margin-bottom: 0.6rem; font-size: clamp(1.4rem, 2vw, 1.75rem); line-height: 1.15; }
+  .does p { max-width: 44ch; color: var(--dim); font-size: 1.125rem; }
+
+  .built { display: grid; grid-template-columns: minmax(0, 0.7fr) minmax(0, 1fr); gap: 1.5rem clamp(2rem, 5vw, 5rem); }
+  .built > div { display: grid; gap: 1.25rem; font-size: clamp(1.125rem, 1.5vw, 1.3rem); line-height: 1.5; }
+  .tools { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.75rem; }
+  .tools li { padding: 0.5rem 1.1rem; border-radius: 1.5rem; background: var(--card); color: var(--glow); font-size: 1.0625rem; }
+
+  @media (max-width: 52rem) { .built { grid-template-columns: minmax(0, 1fr); } }
+  /* Phones: two of the three screens, large enough to read. */
+  @media (max-width: 40rem) {
+    .shots { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .shots > :global(.phone:first-child) { display: none; }
+  }
+</style>

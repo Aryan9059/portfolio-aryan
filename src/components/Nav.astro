@@ -1,0 +1,75 @@
+---
+import Icon from './Icon.astro';
+import Flame from './Flame.astro';
+/** With `back`, the page only gets a back button: the project pages have no navigation. */
+interface Props { back?: { href: string; label: string } }
+const { back } = Astro.props;
+const items: [id: string, label: string, icon: string][] = [
+  ['top', 'Home', 'home'],
+  ['work', 'Work', 'apps'],
+  ['about', 'About', 'person'],
+  ['experience', 'Experience', 'work'],
+  ['contact', 'Contact', 'mail'],
+];
+---
+{back ? (
+  <a class="wordmark back" href={back.href}><Icon name="arrow_back" /><span class="sr">{back.label}</span></a>
+) : (
+  <a class="wordmark" href="#top" aria-label="cuteFlame, home"><Flame size="2.75rem" /></a>
+  <nav aria-label="Main" data-nav>
+    <ul>
+      {items.map(([id, label, icon], i) => (
+        <li><a href={`#${id}`} title={label} aria-current={i === 0 ? 'true' : undefined}><Icon name={icon} /><span>{label}</span></a></li>
+      ))}
+    </ul>
+    <div class="track" data-track aria-hidden="true"><i data-thumb></i></div>
+  </nav>
+)}
+<script>import '../scripts/nav';</script>
+<style>
+  nav { position: fixed; z-index: 5; right: 0; top: 50%; translate: 0 -50%; width: var(--rail); }
+  .wordmark { position: absolute; z-index: 5; top: 1.25rem; left: max(var(--pad), calc((100vw - 84rem) / 2 + var(--pad))); display: flex; align-items: center; height: 3.5rem; }
+  .back { justify-content: center; width: 3.5rem; border-radius: 1.75rem; background: var(--card); transition: transform 180ms var(--ease); }
+  .back:active { transform: scale(0.94); }
+  ul { display: grid; justify-items: center; gap: 0.5rem; padding: 0; list-style: none; }
+  li a { display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 1rem; color: #948a81; text-decoration: none; }
+  li a span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  li a :global(.icon) { width: 1.6rem; height: 1.6rem; stroke: currentColor; stroke-width: 8; }
+  li a[aria-current] { color: var(--glow); }
+  li a[aria-current] :global(.icon) { stroke-width: 34; }
+  @media (hover: hover) { li a:hover { color: #fff; } }
+
+  /* The second section is grey, so the rail is a little lighter there. */
+  li a, i::before { transition: color 200ms, transform 180ms var(--ease); }
+  nav:has(li:nth-child(2) [aria-current='true']) li a:not([aria-current]) { color: var(--dim); }
+
+  /* The page's scrollbar: one small line that travels down the edge of the nav. */
+  .track { display: none; }
+  @media (min-width: 64.01rem) {
+    @supports (animation-timeline: scroll()) {
+      :global(html.js:has([data-track])) { scrollbar-width: none; }
+      :global(.js) .track { display: block; position: absolute; inset: 0 0 0 auto; width: 1.25rem; container-type: size; touch-action: none; }
+      i { position: absolute; top: 0; right: 0; width: 1.25rem; height: 2.5rem; cursor: grab; animation-name: travel !important; animation-duration: auto !important; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: scroll(root) !important; }
+      i::before { content: ''; position: absolute; inset: 0 0.4rem 0 auto; width: 4px; border-radius: 4px; background: var(--glow); }
+      i:hover::before, i:active::before { transform: scaleX(1.75); }
+      i:active { cursor: grabbing; }
+    }
+  }
+  @keyframes travel { to { transform: translateY(calc(100cqh - 100%)); } }
+
+  /* Phones: an Android navigation bar. Edge to edge, icons only, with the Material 3 pill behind the current one. */
+  @media (max-width: 64rem) {
+    .wordmark { top: 0.5rem; }
+    nav { inset: auto 0 0; translate: none; width: auto; padding-bottom: env(safe-area-inset-bottom); background: #110f0e; }
+    ul { display: flex; gap: 0; max-width: 40rem; margin-inline: auto; }
+    li { flex: 1; }
+    li a { position: relative; width: 100%; height: var(--bar); border-radius: 0; -webkit-tap-highlight-color: transparent; }
+    li a :global(.icon) { width: 1.75rem; height: 1.75rem; }
+    li a:not([aria-current]) { color: var(--dim); }
+    li a::before { content: ''; position: absolute; top: 50%; left: 50%; width: 4rem; height: 2rem; margin: -1rem 0 0 -2rem; border-radius: 1rem; background: var(--pill); opacity: 0; transform: scaleX(0.4); transition: transform 250ms var(--ease), opacity 150ms; }
+    li a[aria-current]::before { opacity: 1; transform: none; }
+    li a[aria-current] { color: var(--pill-ink); }
+    li a :global(.icon) { position: relative; }
+    li a:active :global(.icon) { transform: scale(0.88); }
+  }
+</style>

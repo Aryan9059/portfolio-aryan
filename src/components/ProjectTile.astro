@@ -1,0 +1,40 @@
+---
+// The compact card, for the list of all projects and the "Next project" link.
+import Buddy from './Buddy.astro';
+import Icon from './Icon.astro';
+import Logo from './Logo.astro';
+import type { Project } from '../data/projects';
+interface Props { project: Project; heading?: 'h2' | 'h3' }
+const { project: p, heading: Heading = 'h2' } = Astro.props;
+---
+<article id={p.id} class:list={['card', p.id]}>
+  <div class="top"><Buddy project={p}><span data-icon><Logo project={p} /></span></Buddy><span class="go"><Icon name="arrow_outward" /></span></div>
+  <div class="text">
+    <Heading class="name"><a class="open" href={`/projects/${p.id}/`}><span data-name>{p.name}</span></a></Heading>
+    <p>{p.line}</p>
+    <p class="kind">{p.kind}, {p.year}</p>
+  </div>
+</article>
+<style>
+  .card { position: relative; display: grid; grid-template-rows: 1fr auto; gap: 2.5rem; min-width: 0; height: 100%; padding: clamp(1.5rem, 2.2vw, 2rem); overflow: clip; border-radius: clamp(2rem, 2.6vw, 2.5rem); background: var(--card); transition: transform 250ms var(--ease); --tile: 4.5rem; }
+  .top { display: flex; align-items: flex-start; justify-content: space-between; }
+  .text { display: grid; gap: 0.6rem; }
+  .name { font-size: clamp(1.6rem, 2.1vw, 2rem); line-height: 1.1; letter-spacing: -0.025em; }
+  p { font-size: 1.0625rem; line-height: 1.45; }
+  .kind { color: var(--dim); }
+  .open, .open > span { display: block; color: inherit; text-decoration: none; }
+  .open::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+  .open:focus-visible { outline: none; }
+  .card:has(.open:focus-visible) { outline: 3px solid var(--glow); outline-offset: 4px; }
+  .card:has(.open:active) { transform: scale(0.985); }
+  .go { display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 50%; background: #ffffff1f; transition: transform 250ms var(--ease), background-color 250ms, color 250ms; }
+  .go :global(.icon) { stroke: currentColor; stroke-width: 20; }
+  @media (hover: hover) { .card:has(.open:hover) .go { background: #fff; color: #000; transform: scale(1.12) rotate(45deg); } }
+
+  .phi-launcher { color: #000; }
+  .phi-launcher::after { content: ''; position: absolute; inset: 0; background: url(/grain.webp) 0 0 / 96px; pointer-events: none; }
+  .phi-launcher .kind { color: #000; }
+  .phi-launcher .go { background: #0000001f; }
+  /* A small card shows more of the dark corner, so the light side reaches further. */
+  .phi-launcher { background: radial-gradient(150% 170% at 8% 0, #ffc27a 0, #ff8a3d 45%, #e2480f 100%); }
+</style>

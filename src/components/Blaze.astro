@@ -1,0 +1,59 @@
+---
+// The end of every page: three rows of flames rise behind the name, where getphi.app has its sunrise.
+// The brightest row stands at the back, so the white name in front always has a dark enough ground.
+import { crest } from '../flame';
+interface Props { name: string }
+const { name } = Astro.props;
+const rows = [
+  { id: 'back', d: crest(0.42, [[0.06, 0.8, 0.14, 0.5], [0.22, 1, 0.32, 0.55], [0.42, 0.78, 0.5, 0.5], [0.6, 0.97, 0.7, 0.52], [0.78, 0.82, 0.86, 0.48], [0.94, 0.95, 1, 0.6]]), stops: [['0', '#ffe3c4'], ['.16', '#ffb066'], ['.38', '#f0641f'], ['1', '#c63a0a']] },
+  { id: 'middle', d: crest(0.5, [[0.1, 0.68, 0.2, 0.36], [0.33, 0.86, 0.43, 0.42], [0.53, 0.7, 0.62, 0.4], [0.71, 0.84, 0.8, 0.4], [0.9, 0.7, 1, 0.45]]), stops: [['0', '#ff9a4a'], ['.3', '#e2480f'], ['1', '#a82c06']] },
+  { id: 'front', d: crest(0.28, [[0.05, 0.5, 0.13, 0.26], [0.2, 0.62, 0.3, 0.3], [0.4, 0.54, 0.48, 0.28], [0.56, 0.68, 0.66, 0.32], [0.76, 0.52, 0.84, 0.27], [0.93, 0.6, 1, 0.3]]), stops: [['0', '#d9430d'], ['.5', '#a82c06'], ['1', '#5f1503']] },
+];
+---
+<div class="blaze" data-reveal-group>
+  <div class="halo"></div>
+  <div class="fire grain">
+    {rows.map((row) => (
+      <svg class={row.id} viewBox="0 0 1200 500" preserveAspectRatio="none" aria-hidden="true">
+        <defs><linearGradient id={`blaze-${row.id}`} x1="0" y1="0" x2="0" y2="1">{row.stops.map(([at, colour]) => <stop offset={at} stop-color={colour} />)}</linearGradient></defs>
+        <path d={row.d} fill={`url(#blaze-${row.id})`} />
+      </svg>
+    ))}
+  </div>
+  <a class="word" href="#top" aria-label={`${name}, back to top`}>{[...name].map((l, i) => <span aria-hidden="true" style={`--i:${i}`}>{l}</span>)}</a>
+</div>
+<style>
+  .blaze { position: relative; container-type: inline-size; --size: 22cqi; --base: 0rem; height: clamp(17rem, 46vw, 56rem); margin-top: 3rem; }
+  .halo { position: absolute; inset: -30% 0 0; background: radial-gradient(75% 85% at 50% 108%, #ff7a2ecc 0, #e2480f80 45%, #7a1d053d 72%, #0000 100%); }
+
+  .fire { position: absolute; inset: 0; overflow: clip; }
+  /* The grain fades in with the flames, so it never shows on the black above them. */
+  .fire::after { mask-image: linear-gradient(#0000 25%, #000 60%); }
+  svg { position: absolute; bottom: 0; left: 0; width: 100%; max-width: none; height: 100%; }
+  .word { position: absolute; inset: auto 0 calc(var(--base) - 0.2em); display: flex; justify-content: center; font-size: var(--size); font-weight: 650; line-height: 1; letter-spacing: -0.055em; text-decoration: none; color: #fff; }
+  .word:focus-visible { outline-offset: -0.5rem; }
+  .word span { display: block; padding-inline: 0.03em; margin-inline: -0.03em; background: linear-gradient(#fff 35%, #ffe0cc 85%); background-clip: text; -webkit-background-clip: text; color: transparent; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .blaze { view-timeline: --blaze; view-timeline-inset: 0px; } /* Without the inset, the phone nav's scroll padding stops the flames too early. */
+      svg { animation-name: rise; animation-duration: auto; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: --blaze; animation-range: entry 0% entry 100%; }
+      .back { --from: 45%; }
+      .middle { --from: 70%; }
+      .front { --from: 95%; }
+    }
+    :global(.js) .word span { transform: translateY(75%); transition: transform 900ms var(--ease) calc(var(--i) * 45ms); }
+    .blaze:global(.in) .word span { transform: none; }
+  }
+  @keyframes rise { from { transform: translateY(var(--from)); } to { transform: none; } }
+
+  @media (max-width: 64rem) {
+    /* Leaves the name clear of the bottom bar. */
+    .blaze { --base: calc(var(--bar) + env(safe-area-inset-bottom) + 2rem); height: calc(52vw + 9rem); }
+  }
+  @media (max-width: 40rem) {
+    .blaze { height: calc(60vw + 11rem); }
+    /* A narrow screen shows the middle of the row, so the flames keep their shape. */
+    svg { left: -45%; width: 190%; }
+  }
+</style>

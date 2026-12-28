@@ -1,0 +1,20 @@
+---
+// The strong word in the headline. Firelight passes over it once and leaves the word behind. Pointing at it lights it again.
+interface Props { text: string }
+const { text } = Astro.props;
+---
+<span class="word"><span class="ink">{text}</span><span class="light" aria-hidden="true">{text}</span></span>
+<style>
+  .word { position: relative; display: inline-block; white-space: nowrap; }
+  /* Room around the letters, so the mask never cuts into them. */
+  .word span { display: block; padding: 0.06em 0.08em 0.12em; margin: -0.06em -0.08em -0.12em; }
+  .word .light { position: absolute; inset: 0; color: transparent; pointer-events: none; background: linear-gradient(105deg, #0000 40%, #ffd9b0 46%, #ff8a3d 51%, #e2480f 55%, #0000 60%) 0 0 / 300% 100% no-repeat; background-clip: text; -webkit-background-clip: text; }
+  @media (prefers-reduced-motion: no-preference) {
+    .ink { mask: linear-gradient(105deg, #000 45%, #0000 54%) 0 0 / 300% 100% no-repeat; animation: unveil 1900ms cubic-bezier(0.45, 0, 0.15, 1) 200ms backwards; }
+    .light { animation: pass 1900ms cubic-bezier(0.45, 0, 0.15, 1) 200ms backwards; }
+    @media (hover: hover) { .word:hover .light { animation: pass 1900ms cubic-bezier(0.45, 0, 0.15, 1) 200ms backwards, again 1400ms cubic-bezier(0.45, 0, 0.15, 1); } }
+  }
+  @keyframes unveil { from { mask-position: 100% 0; } }
+  @keyframes pass { from { background-position: 100% 0; } }
+  @keyframes again { from { background-position: 100% 0; } }
+</style>

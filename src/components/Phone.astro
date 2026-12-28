@@ -1,0 +1,9 @@
+---
+interface Props { class?: string }
+---
+<div class:list={['phone', Astro.props.class]}><div class="screen"><slot /></div></div>
+<style is:global>
+  .phone { position: relative; padding: 3.2%; border-radius: 14.5% / 6.76%; background: #1c1917; box-shadow: inset 0 0 0 2px #7d736b, inset 0 0 0 4px #2b2622; }
+  /* The same shape as the screenshots (1080 x 2400), so nothing of them is cut off. */
+  .screen { position: relative; container-type: inline-size; aspect-ratio: 9 / 20; overflow: hidden; border-radius: 12% / 5.4%; background: #000; isolation: isolate; user-select: none; }
+</style>

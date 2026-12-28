@@ -1,0 +1,58 @@
+---
+// The cute flame: logo, clock face and the end of the 404 page. The favicon in public/ is the same drawing.
+// With a mood it makes another face. With `alive` its eyes follow the pointer and it can be poked (scripts/spirit.ts).
+import { flame, moods, type Mood } from '../flame';
+interface Props { size?: string; mood?: Mood; alive?: boolean }
+const { size = '100%', mood, alive = false } = Astro.props;
+const style = `width:${size};height:auto;flex:none`;
+// Only a living flame changes its face, so the others carry just the one they need.
+const faces = alive ? moods : moods.filter((m) => m === mood);
+const line = { fill: 'none', stroke: '#2a0d02', 'stroke-width': 2.6, 'stroke-linecap': 'round' } as const;
+---
+{mood || alive ? (
+  <svg class="spirit" viewBox="0 0 100 100" style={style} data-mood={mood ?? 'happy'} data-spirit={alive ? '' : undefined} aria-hidden="true">
+    <g class="spirit-all" data-body>
+      <path class="spirit-body" d={flame.body} fill="#ff7a2e" />
+      <path d={flame.heart} fill="#ffd9b0" />
+      <g class="spirit-look" fill="#2a0d02">
+        {faces.map((face) => (
+          <g class={`spirit-face is-${face}`}>
+            {(face === 'happy' || face === 'focus') && <g class="spirit-eyes"><circle cx="42.5" cy="73" r="3.2" /><circle cx="57.5" cy="73" r="3.2" /></g>}
+            {face === 'happy' && <path d={flame.smile} {...line} />}
+            {face === 'wow' && <><circle cx="42.5" cy="72" r="4" /><circle cx="57.5" cy="72" r="4" /><ellipse cx="50" cy="83" rx="2.8" ry="3.5" /></>}
+            {face === 'focus' && <path d="M38 67.5L45.5 69.5M62 67.5L54.5 69.5M46.5 82H53.5" {...line} />}
+            {face === 'sleepy' && <path d="M39 73Q42.5 76.5 46 73M54 73Q57.5 76.5 61 73M48 82Q50 83.5 52 82" {...line} />}
+            {face === 'wink' && <><circle cx="42.5" cy="73" r="3.2" /><path d="M54 74.5Q57.5 70 61 74.5M45 80Q50 85.5 55 80" {...line} /></>}
+            {face === 'proud' && <path d="M39 74.5Q42.5 69.5 46 74.5M54 74.5Q57.5 69.5 61 74.5M44 79.5Q50 87.5 56 79.5" {...line} />}
+          </g>
+        ))}
+      </g>
+    </g>
+  </svg>
+) : (
+  <svg viewBox="0 0 100 100" style={style} aria-hidden="true">
+    <path d={flame.body} fill="#ff7a2e" />
+    <path d={flame.heart} fill="#ffd9b0" />
+    <g fill="#2a0d02"><circle cx="42.5" cy="73" r="3.2" /><circle cx="57.5" cy="73" r="3.2" /></g>
+    <path d={flame.smile} fill="none" stroke="#2a0d02" stroke-width="2.6" stroke-linecap="round" />
+  </svg>
+)}
+<style is:global>
+  .spirit { overflow: visible; }
+  .spirit-face { opacity: 0; }
+  .spirit[data-mood='happy'] .is-happy, .spirit[data-mood='wow'] .is-wow, .spirit[data-mood='focus'] .is-focus,
+  .spirit[data-mood='sleepy'] .is-sleepy, .spirit[data-mood='wink'] .is-wink, .spirit[data-mood='proud'] .is-proud { opacity: 1; }
+  /* spirit.ts sets --look-x and --look-y from -1 to 1. */
+  .spirit-look { transform: translate(calc(var(--look-x, 0) * 4px), calc(var(--look-y, 0) * 3px)); transition: transform 200ms var(--ease); }
+  .spirit-all { transform-origin: 50px 96px; }
+  .spirit-eyes { transform-origin: 50px 73px; }
+  .js .spirit[data-spirit] { cursor: pointer; }
+  @media (pointer: fine) { .js .spirit[data-spirit] { cursor: url(/cursor-lit.svg) 3 3, url(/cursor-lit.png) 3 3, pointer; } }
+  /* It only moves while it is on the screen. */
+  @media (prefers-reduced-motion: no-preference) {
+    .spirit.awake .spirit-all { animation: spirit-sway 2.6s ease-in-out infinite alternate; }
+    .spirit.awake .spirit-eyes { animation: spirit-blink 4.6s 1s infinite; }
+  }
+  @keyframes spirit-sway { from { transform: rotate(-2.5deg); } to { transform: rotate(2.5deg) scaleY(1.03); } }
+  @keyframes spirit-blink { 0%, 94%, 100% { transform: none; } 97% { transform: scaleY(0.08); } }
+</style>

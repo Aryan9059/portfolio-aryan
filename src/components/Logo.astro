@@ -1,0 +1,21 @@
+---
+// A project's logo in its rounded tile. The parent sets `--tile` (size) and `--tile-bg`.
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import type { Project } from '../data/projects';
+interface Props { project: Project; loading?: 'lazy' | 'eager' }
+const { project, loading = 'lazy' } = Astro.props;
+const files = import.meta.glob<{ default: ImageMetadata }>('../assets/logos/*.{png,webp}', { eager: true });
+const file = Object.entries(files).find(([path]) => path.split('/').pop()!.replace(/\.\w+$/, '') === project.id)?.[1].default;
+if (!file && !project.logoType) throw new Error(`Missing logo: ${project.id}`);
+const style = `width:${project.logo ?? 56}%`;
+---
+<span class="tile">
+  {file ? <Image src={file} alt="" width={128} quality={75} loading={loading} style={style} />
+    : project.logoType === 'svg' ? <img src={`/logos/${project.id}.svg`} alt="" width="128" height="128" loading={loading} style={style} />
+    : <b aria-hidden="true">{project.name[0]}</b>}
+</span>
+<style>
+  .tile { display: grid; place-items: center; flex: none; overflow: hidden; container-type: inline-size; width: var(--tile, 5.5rem); height: var(--tile, 5.5rem); border-radius: 30%; background: var(--tile-bg, #000); }
+  b { color: var(--flame); font-size: 54cqi; font-weight: 650; line-height: 1; }
+</style>

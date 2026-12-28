@@ -1,0 +1,140 @@
+---
+// The opening screen: the headline above a living fire with a face. The button grows into the next section on scroll.
+// The fire is drawn by scripts/fire.ts. The SVG below stands in for it without JavaScript, WebGL or motion.
+import Flame from './Flame.astro';
+import Ignite from './Ignite.astro';
+import { crest } from '../flame';
+const still: [d: string, colour: string][] = [
+  [crest(0.34, [[0.04, 0.6, 0.08, 0.42], [0.13, 0.72, 0.2, 0.34], [0.27, 0.42, 0.34, 0.26], [0.41, 0.36, 0.46, 0.28], [0.53, 0.38, 0.6, 0.26], [0.68, 0.42, 0.75, 0.32], [0.83, 0.62, 0.9, 0.34], [0.95, 0.38, 1, 0.26]], 1200, 1000), '#e2480f'],
+  [crest(0.24, [[0.06, 0.44, 0.11, 0.3], [0.16, 0.5, 0.23, 0.22], [0.3, 0.29, 0.38, 0.18], [0.5, 0.32, 0.62, 0.18], [0.71, 0.29, 0.77, 0.21], [0.85, 0.43, 0.92, 0.2], [0.97, 0.24, 1, 0.16]], 1200, 1000), '#ff7a2e'],
+  [crest(0.14, [[0.08, 0.28, 0.15, 0.17], [0.2, 0.27, 0.28, 0.12], [0.5, 0.28, 0.72, 0.12], [0.84, 0.26, 0.91, 0.12], [0.97, 0.15, 1, 0.1]], 1200, 1000), '#ffb066'],
+  [crest(0.06, [[0.12, 0.13, 0.28, 0.08], [0.5, 0.25, 0.72, 0.08], [0.86, 0.12, 1, 0.05]], 1200, 1000), '#ffd9b0'],
+];
+---
+<div class="track">
+<span class="here" id="top" data-here></span>
+<section class="hero" data-hero aria-labelledby="hero-title">
+  <div class="fire" aria-hidden="true">
+    <svg class="still" viewBox="0 0 1200 1000" preserveAspectRatio="none">{still.map(([d, colour]) => <path d={d} fill={colour} />)}</svg>
+    <canvas data-fire></canvas>
+    <svg class="face" viewBox="0 0 100 46">
+      <g class="dip"><g class="look">
+        <g class="eyes"><circle cx="24" cy="15" r="7.5" /><circle cx="76" cy="15" r="7.5" /></g>
+        <g class="glad"><path d="M15 18Q24 5 33 18" /><path d="M67 18Q76 5 85 18" /></g>
+        <path class="shut" d="M15 14Q24 23 33 14M67 14Q76 23 85 14" />
+        <path class="smile" d="M39 29Q50 42 61 29" />
+        <ellipse class="gasp" cx="50" cy="35" rx="6" ry="7.5" />
+      </g></g>
+    </svg>
+  </div>
+
+  <div class="words">
+    <h1 id="hero-title">Fire can be <strong><Ignite text="cute too." /></strong></h1>
+    <p class="lede">I’m Aryan Srivastava, an Android and full-stack developer. I study IT at IIIT Allahabad and co-founded Phi Apps, the team behind Phi Launcher.</p>
+    <a class="btn cta" href="#work" data-cta="#work">
+      <span class="icons" data-icons><Flame size="2.5rem" /></span>
+      <span class="say">See my work</span>
+    </a>
+  </div>
+
+  <!-- Over the face, for the keyboard. With a mouse or a finger the whole fire can be poked. -->
+  <button class="poke" type="button" aria-label="Poke the fire"></button>
+
+  <!-- The button grows into this, and it becomes the top of the next section (see Panel.astro). -->
+  <div class="bloom"><h2 id="work-title">My work</h2></div>
+</section>
+</div>
+<script>
+  import '../scripts/bloom';
+  import '../scripts/fire';
+</script>
+<style>
+  .hero { --head: clamp(5.5rem, 14svh, 10rem); --fire-height: calc(var(--stage) - (100lvh - 100svh) - var(--bar, 0rem) - env(safe-area-inset-bottom)); --face: clamp(5.5rem, 15svh, 8.5rem); position: relative; isolation: isolate; padding-top: var(--head); overflow: clip; }
+  /* No z-index here: the button has to rise above .bloom, while the words stay below it. */
+  .words { display: grid; align-content: start; justify-items: center; min-height: calc(var(--stage) - var(--head)); padding-inline: var(--pad); text-align: center; }
+  h1 { font-size: clamp(2.25rem, min(5vw, 8.5svh), 5.5rem); font-weight: 350; line-height: 1; letter-spacing: -0.03em; color: var(--dim); }
+  h1 strong { display: block; margin-top: -0.02em; font-size: 2.8em; font-weight: 600; line-height: 0.95; letter-spacing: -0.02em; color: var(--text); }
+  .lede { max-width: 46ch; margin-block: clamp(1.25rem, 3svh, 2.25rem) clamp(1.5rem, 3.5svh, 2.5rem); text-wrap: balance; }
+
+  .cta { z-index: 3; position: relative; gap: 0.75rem; min-height: 4rem; padding: 0.6rem 1.75rem 0.6rem 1.1rem; border-radius: 2rem; font-size: 1.125rem; }
+  .icons { display: block; }
+  .icons :global(svg) { transform-origin: 50% 90%; transition: transform 250ms cubic-bezier(0.34, 1.5, 0.5, 1); }
+  @media (hover: hover) { .cta:hover .icons :global(svg) { transform: rotate(-8deg) scale(1.12); } }
+
+  /* The fire stands on the bottom edge, or on the navigation bar on phones. Below it, its brightest colour goes on. */
+  .fire { position: absolute; z-index: -1; inset: 0 0 auto; height: var(--fire-height); pointer-events: none; }
+  .fire::after { content: ''; position: absolute; inset: calc(100% - 1px) 0 auto; height: 14rem; background: #ffd9b0; }
+  .still, canvas { position: absolute; inset: 0; width: 100%; max-width: none; height: 100%; }
+  canvas { opacity: 0; }
+  .hero:global(.live) canvas { opacity: 1; }
+
+  .face { position: absolute; top: 90%; left: 50%; width: var(--face); translate: -50% -50%; overflow: visible; fill: #2a0d02; }
+  .smile, .glad, .shut { fill: none; stroke: #2a0d02; stroke-width: 5; stroke-linecap: round; }
+  .glad, .shut, .gasp { opacity: 0; }
+  /* fire.ts sets --look-x and --look-y from -1 to 1. */
+  .look { transform: translate(calc(var(--look-x, 0) * 7px), calc(var(--look-y, 0) * 5px)); }
+  .eyes { transform-origin: 50px 15px; }
+  /* Pointing at the button makes it happy. */
+  .hero:not([data-mood]):has(.cta:hover, .cta:focus-visible) .eyes { opacity: 0; }
+  .hero:not([data-mood]):has(.cta:hover, .cta:focus-visible) .glad { opacity: 1; }
+  /* fire.ts sets the mood: a poke, too many pokes, or nobody around. */
+  .hero:is([data-mood='glad'], [data-mood='sleep']) .eyes, .hero:is([data-mood='wow'], [data-mood='duck']) .smile { opacity: 0; }
+  .hero[data-mood='glad'] .glad, .hero[data-mood='sleep'] .shut, .hero[data-mood='wow'] .gasp { opacity: 1; }
+  .dip { transition: transform 220ms var(--ease); }
+  .hero[data-mood='duck'] .dip { transform: translateY(22px); }
+  .hero[data-mood='wow'] .dip { transform: translateY(-6px); }
+
+  .poke { position: absolute; z-index: 1; top: calc(var(--fire-height) * 0.9); left: 50%; width: calc(var(--face) + 1.5rem); height: calc(var(--face) * 0.46 + 1.5rem); translate: -50% -50%; border-radius: 2rem; visibility: hidden; -webkit-tap-highlight-color: transparent; }
+  .hero:global(.burning) .poke { visibility: visible; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* The drawing only appears if the real fire has not started by then. */
+    :global(.js) .still, :global(.js) .face { animation: appear 400ms 2.5s backwards; }
+    .hero:global(.live) .still { animation: none; opacity: 0; }
+    .hero:global(.live) .face { animation: peek 700ms cubic-bezier(0.34, 1.4, 0.5, 1) 900ms backwards; }
+    .hero:global(.no-fire) .still, .hero:global(.no-fire) .face { animation: none; }
+    .hero:global(.burning) .eyes { animation: blink 5s 2s infinite; }
+  }
+  @keyframes appear { from { opacity: 0; } }
+  @keyframes peek { from { opacity: 0; transform: translateY(4rem); } }
+  @keyframes blink { 0%, 94%, 100% { transform: none; } 97% { transform: scaleY(0.08); } }
+
+  /* Where the motion below cannot run, this is a plain heading on the same colour. */
+  .here { position: absolute; top: 0; height: 100svh; }
+  .track { position: relative; }
+  .bloom { display: grid; justify-items: center; align-content: start; padding-top: 5rem; background: var(--slate); color: var(--text); }
+  .bloom h2 { font-size: clamp(3.5rem, 9vw, 8rem); font-weight: 600; line-height: 1; letter-spacing: -0.035em; }
+
+  /* Scrolling one screen grows the button until it fills the page. Its flame leads the way and ends above the heading. */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: scroll()) {
+      .track { height: calc(var(--stage) + 100svh); }
+      .hero { position: sticky; top: 0; height: var(--stage); }
+      .bloom { position: absolute; z-index: 2; inset: 0; padding-top: calc(var(--stage) * 0.37); pointer-events: none; }
+      .bloom, .bloom h2, .cta, .say, .icons { animation-duration: auto; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: scroll(root); animation-range: 0 100svh; }
+      .bloom { animation-name: bloom; }
+      .bloom h2 { animation-name: title; }
+      .cta { animation-name: let-go; }
+      .say { animation-name: say; }
+      .icons { animation-name: icons; }
+    }
+  }
+  @keyframes bloom {
+    0% { opacity: 0; clip-path: inset(var(--t, 60%) var(--r, 40%) var(--b, 30%) var(--l, 40%) round 2rem); animation-timing-function: cubic-bezier(0.45, 0, 0.75, 0.75); }
+    0.5% { opacity: 1; }
+    /* Leaves as the button's pale flame, arrives as the section's grey. */
+    0%, 10% { background-color: var(--glow); }
+    50%, 100% { background-color: var(--slate); }
+    52% { clip-path: inset(0 0 0 0 round 4rem); }
+    58%, 100% { opacity: 1; clip-path: inset(0 0 0 0 round 0rem); }
+  }
+  @keyframes title { 0%, 24% { opacity: 0; transform: translateY(8rem) scale(0.6); } 56%, 100% { opacity: 1; transform: none; } }
+  @keyframes let-go { 0% { background-color: var(--glow); } 0.5%, 100% { background-color: transparent; } 0%, 4% { pointer-events: auto; } 5%, 100% { pointer-events: none; } }
+  @keyframes say { 0% { opacity: 1; } 14%, 100% { opacity: 0; } }
+  @keyframes icons { 0% { translate: 0 0; scale: 1; animation-timing-function: cubic-bezier(0.45, 0, 0.75, 0.75); } 52%, 100% { translate: var(--dx, 0) var(--dy, 0); scale: 2.6; } }
+
+  @media (max-width: 64rem) {
+    h1 { font-size: clamp(1.5rem, min(8.6vw, 8svh), 4.25rem); }
+    h1 strong { font-size: 2.5em; }
+  }
+</style>

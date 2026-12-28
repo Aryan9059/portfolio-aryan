@@ -1,0 +1,104 @@
+@font-face {
+  font-family: 'Host Grotesk';
+  src: url('/fonts/host-grotesk.woff2') format('woff2');
+  font-weight: 300 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Host Fallback';
+  src: local('Arial'), local('Roboto');
+  size-adjust: 101%;
+  ascent-override: 97%;
+  descent-override: 25%;
+  line-gap-override: 0%;
+}
+:root {
+  --black: #000;
+  --card: #1d1a18;
+  /* The three steps of the fire: pale flame, orange, ember. */
+  --glow: #ffd9b0;
+  --flame: #ff9a4a;
+  --ember: #e2480f;
+  --text: #fff;
+  --dim: #c4bab1;
+  --line: #40372f;
+  /* The work section: the same grey as the cards elsewhere on the page. */
+  --slate: var(--card);
+  /* The nav pill on phones, and the icon on it. */
+  --pill: #61331a;
+  --pill-ink: var(--glow);
+  /* For large surfaces. Dark text belongs on its light side, at the top left. */
+  --fire: radial-gradient(120% 150% at 8% 0, #ffc27a 0, #ff8a3d 35%, #e2480f 78%, #7a1d05 100%);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --pad: clamp(1.25rem, 4vw, 3.5rem);
+  --gap: clamp(6rem, 12vw, 11rem);
+  --rail: 4.75rem;
+  /* The height of the hero. */
+  --stage: max(100lvh, 40rem);
+  color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; }
+html { background: var(--black); scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body {
+  color: var(--text);
+  font: 400 1.0625rem/1.55 'Host Grotesk', 'Host Fallback', system-ui, sans-serif;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+main { overflow-x: clip; }
+html:has(dialog[open]) { overflow: hidden; }
+/* Lenis drives the wheel, so the browser's own smoothing steps aside. */
+html.lenis { scroll-behavior: auto; height: auto; }
+.lenis.lenis-stopped { overflow: clip; }
+img, svg { display: block; max-width: 100%; }
+img { height: auto; }
+.icon { width: 1.5rem; height: 1.5rem; flex: none; }
+h1, h2, h3 { font-weight: 500; letter-spacing: -0.02em; text-wrap: balance; }
+h2 { font-size: clamp(2.25rem, 5vw, 4.25rem); line-height: 1.04; }
+p { text-wrap: pretty; }
+a { color: inherit; text-underline-offset: 0.2em; }
+button, select, input { font: inherit; color: inherit; }
+button { border: 0; background: none; cursor: pointer; touch-action: manipulation; }
+:focus-visible { outline: 3px solid var(--glow); outline-offset: 3px; }
+.wrap { width: min(100%, 84rem); margin-inline: auto; padding-inline: var(--pad) max(var(--pad), var(--rail) + var(--pad) / 2 - (100vw - min(100vw, 84rem)) / 2); }
+/* Baked noise over a gradient: no live filter, no blend mode. */
+.grain::after { content: ''; position: absolute; inset: 0; background: url(/grain.webp) 0 0 / 96px; pointer-events: none; }
+@media (max-width: 64rem) { :root { --rail: 0rem; --bar: 4rem; } html { scroll-padding-bottom: 5rem; } }
+/* Pages without the navigation keep no room free for it. */
+html:not(:has([data-nav])) { --rail: 0rem; --bar: 0rem; scroll-padding-bottom: 0; }
+.dim { color: var(--dim); }
+.lede { font-size: clamp(1.125rem, 1.5vw, 1.375rem); line-height: 1.45; color: var(--dim); max-width: 34ch; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: absolute; left: 1rem; top: -5rem; z-index: 10; padding: 0.75rem 1.25rem; border-radius: 1rem; background: var(--glow); color: #000; }
+.skip:focus { top: 1rem; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem;
+  min-height: 3.5rem; padding: 0.75rem 1.75rem; border-radius: 1.75rem;
+  background: var(--glow); color: #000; font-weight: 550; text-decoration: none;
+  transition: transform 180ms var(--ease);
+}
+.btn.quiet { background: var(--card); color: var(--text); }
+.btn:active { transform: scale(0.96); }
+.play-badge { display: inline-block; width: 11.5rem; border-radius: 0.5rem; transition: transform 180ms var(--ease); }
+.play-badge:active { transform: scale(0.96); }
+@media (hover: hover) {
+  .btn:hover, .play-badge:hover { transform: scale(1.03); }
+  .btn:active, .play-badge:active { transform: scale(0.97); }
+}
+
+/* The mouse pointer is a small flame. Over anything you can click it burns brighter and smiles.
+   The PNG is for browsers that don't take an SVG here. The tip of the flame is the point that clicks. */
+@media (pointer: fine) {
+  html { cursor: url(/cursor.svg) 3 3, url(/cursor.png) 3 3, auto; }
+  a, button, summary, label { cursor: url(/cursor-lit.svg) 3 3, url(/cursor-lit.png) 3 3, pointer; }
+}
+
+/* Entrances: only with JavaScript on, and only where motion is welcome. */
+@media (prefers-reduced-motion: no-preference) {
+  .js [data-reveal] { opacity: 0; transform: translateY(20px); transition: opacity 450ms var(--ease), transform 450ms var(--ease); }
+  .js [data-reveal].in { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

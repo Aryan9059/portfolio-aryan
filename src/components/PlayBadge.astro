@@ -1,0 +1,7 @@
+---
+import { Image } from 'astro:assets';
+import badge from '../assets/google-play-badge.png';
+interface Props { href: string; app: string }
+const { href, app } = Astro.props;
+---
+<a class="play-badge" href={href}><Image src={badge} alt={`Get ${app} on Google Play`} width={368} height={Math.round((368 * badge.height) / badge.width)} /></a>

@@ -1,0 +1,22 @@
+---
+import Panel from './Panel.astro';
+import ProjectCard from './ProjectCard.astro';
+import Icon from './Icon.astro';
+import { featured, projects } from '../data/projects';
+---
+<Panel id="work" labelledby="work-title">
+  <div class="cards">{featured.map((p) => <ProjectCard project={p} />)}</div>
+  <p class="all"><a class="btn" href="/projects/">See all {projects.length} projects<Icon name="arrow_outward" /></a></p>
+</Panel>
+<style>
+  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(1rem, 1.8vw, 1.75rem); }
+  .all { display: grid; justify-items: center; margin-top: clamp(2rem, 4vw, 3.5rem); }
+  /* The panel itself lets clicks through to the hero. */
+  .all a { pointer-events: auto; }
+  /* The main project leads at full width. */
+  @media (min-width: 52.01rem) {
+    .cards > :global(:first-child) { grid-column: 1 / -1; grid-template: none / minmax(0, 1fr) minmax(0, 1.1fr); }
+    .cards > :global(:first-child > .body) { align-content: center; }
+  }
+  @media (max-width: 52rem) { .cards { grid-template-columns: 1fr; } }
+</style>

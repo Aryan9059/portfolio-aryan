@@ -1,0 +1,95 @@
+---
+// The large cards on the home page. The name is the link, and it covers the whole card. The store badge sits above it.
+import Buddy from './Buddy.astro';
+import Icon from './Icon.astro';
+import Logo from './Logo.astro';
+import Phone from './Phone.astro';
+import PlayBadge from './PlayBadge.astro';
+import Shot from './Shot.astro';
+import type { Project } from '../data/projects';
+import home from '../assets/shots/spaces-3.webp';
+import widgets from '../assets/shots/styles-3.webp';
+interface Props { project: Project }
+const { project: p } = Astro.props;
+// Only Phi Launcher has screenshots. The other cards are text only.
+const shots = p.id === 'phi-launcher';
+---
+<article id={p.id} class:list={['card', p.id, { plain: !shots }]}>
+  <!-- Phones only: the project's screen fades into the card behind the text. -->
+  {shots && <div class="peek" aria-hidden="true"><div class="tilt"><Phone><Shot src={home} sizes="56vw" /></Phone></div></div>}
+  <div class="body">
+    <Buddy project={p}><span data-icon><Logo project={p} /></span></Buddy>
+    <h3><a class="open" href={`/projects/${p.id}/`}><span data-name>{p.name}</span><span class="go"><Icon name="arrow_outward" /></span></a></h3>
+    <p>{p.line}</p>
+    {p.store ? <div class="links"><PlayBadge href={p.store} app={p.name} /></div> : <p class="kind">{p.kind}, {p.year}</p>}
+  </div>
+  {shots && (
+    <div class="art shots">
+      <div class="down"><Phone><Shot src={widgets} alt="Phi Launcher with a page of warm, see-through widgets" sizes="(max-width: 56rem) 42vw, 300px" /></Phone></div>
+      <div class="up"><Phone><Shot src={home} alt="Phi Launcher home screen with a large clock between app shortcuts" sizes="(max-width: 56rem) 42vw, 300px" /></Phone></div>
+    </div>
+  )}
+</article>
+<style>
+  .card { position: relative; display: grid; grid-template-rows: auto 1fr; gap: 2rem; min-width: 0; overflow: clip; padding: clamp(1.5rem, 3vw, 2.75rem); border-radius: clamp(2rem, 3.2vw, 3rem); background: #000; scroll-margin: 1.5rem; transition: transform 250ms var(--ease); --tile-bg: var(--card); }
+  .body { display: grid; justify-items: start; align-content: start; gap: 0.9rem; }
+  .body > :global(.buddy) { margin-bottom: 0.5rem; }
+  h3 { font-size: clamp(2.25rem, 4vw, 3.5rem); line-height: 1; letter-spacing: -0.03em; }
+  .body p { max-width: 32ch; font-size: clamp(1.125rem, 1.4vw, 1.3rem); line-height: 1.4; }
+  .body .kind { color: var(--dim); font-size: 1.0625rem; }
+  .links { position: relative; margin-top: 0.75rem; }
+
+  .open { display: inline-flex; align-items: center; gap: 0.3em; color: inherit; text-decoration: none; }
+  .open::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+  .open:focus-visible { outline: none; }
+  .card:has(.open:focus-visible) { outline: 3px solid var(--glow); outline-offset: 4px; }
+  .go { display: grid; place-items: center; flex: none; width: 3rem; height: 3rem; border-radius: 50%; background: #ffffff1f; transition: transform 250ms var(--ease), background-color 250ms, color 250ms; }
+  .go :global(.icon) { stroke: currentColor; stroke-width: 20; }
+  .card:has(.open:active) { transform: scale(0.985); }
+  @media (hover: hover) { .card:has(.open:hover) .go { background: #fff; color: #000; transform: scale(1.12) rotate(45deg); } }
+  .art { pointer-events: none; }
+
+  /* Phi Launcher: the one card on fire. */
+  .phi-launcher { background: var(--fire); color: #000; --tile-bg: #000; }
+  .phi-launcher .go { background: #0000001f; }
+  .phi-launcher::after { content: ''; position: absolute; inset: 0; background: url(/grain.webp) 0 0 / 96px; pointer-events: none; }
+  .phi-launcher > * { z-index: 1; }
+  /* Both phones are shown whole. */
+  .shots { display: grid; grid-template-columns: repeat(2, minmax(0, 15.5rem)); align-content: center; justify-content: center; gap: clamp(1rem, 2.5vw, 2.5rem); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .shots :global(.phone) { animation-name: slide; animation-duration: auto; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: view(); }
+      .down { --from: -3rem; }
+      .up { --from: 3rem; }
+    }
+  }
+  @keyframes slide { from { transform: translateY(var(--from)); } 60%, to { transform: none; } }
+
+  .peek { display: none; }
+
+  /* Phones: a 4:5 card. The logo and the screen share the top, the text and the button the bottom.
+     A card only grows if its text needs it. */
+  @media (max-width: 40rem) {
+    .card { aspect-ratio: 4 / 5; grid-template: minmax(0, 1fr) / minmax(0, 1fr); padding: 1.6rem; border-radius: 2rem; --tile: 4rem; }
+    .plain { aspect-ratio: auto; }
+    .art { display: none; }
+    .peek { display: block; position: absolute; inset: 0; overflow: clip; border-radius: inherit; pointer-events: none; opacity: 0.9; mask-image: linear-gradient(195deg, #000 34%, transparent 64%); }
+    .tilt { position: absolute; top: 8%; right: 5%; width: 50%; rotate: 10deg; }
+    .body { z-index: 1; grid-template: 1fr auto auto auto / minmax(0, 1fr); align-content: stretch; gap: 0.75rem; }
+    .body > p { max-width: none; font-size: 1.0625rem; line-height: 1.4; }
+    .body > :global(.buddy) { align-self: start; margin-bottom: 0.4rem; }
+    h3 { width: 100%; font-size: 1.9rem; white-space: nowrap; }
+    .open { display: flex; justify-content: space-between; width: 100%; }
+    .go { width: 2.5rem; height: 2.5rem; }
+    .links { margin: 0; }
+    .links :global(.play-badge) { width: 10.25rem; }
+  }
+  /* The preview drifts up and straightens a little as the card passes by. */
+  @media (max-width: 40rem) and (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .tilt { animation-name: drift; animation-duration: auto; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: view(); }
+    }
+  }
+  @keyframes drift { from { transform: translateY(35%) rotate(8deg); } to { transform: translateY(-12%) rotate(-6deg); } }
+</style>

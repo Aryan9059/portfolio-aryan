@@ -1,0 +1,10 @@
+---
+// Material Symbols Rounded, weight 200 (Apache 2.0, see src/icons/LICENSE).
+const files = import.meta.glob<string>('../icons/*.svg', { query: '?raw', import: 'default', eager: true });
+interface Props { name: string; class?: string }
+const { name, class: className } = Astro.props;
+const raw = files[`../icons/${name}.svg`];
+if (!raw) throw new Error(`Missing icon: ${name}`);
+const inner = raw.replace(/^[\s\S]*?<svg[^>]*>/, '').replace('</svg>', '');
+---
+<svg class:list={['icon', className]} viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true" set:html={inner} />

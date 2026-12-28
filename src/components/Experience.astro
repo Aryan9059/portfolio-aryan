@@ -1,0 +1,55 @@
+---
+import Icon from './Icon.astro';
+import { experience } from '../data/experience';
+---
+<section class="wrap" id="experience" aria-labelledby="experience-title">
+  <h2 id="experience-title">Experience and education</h2>
+  <div class="list">
+    {experience.map((job, i) => (
+      <details name="experience" open={i === 0}>
+        <summary>
+          <span class="who"><strong>{job.role}</strong><span>{job.company}, {job.place}</span></span>
+          <span class="dates">{job.dates}</span>
+          <Icon name="add" />
+        </summary>
+        <div class="answer"><div class="inner">
+          <ul>{job.points.map((point) => <li>{point}</li>)}</ul>
+          {job.tools.length > 0 && <p>{job.tools.join(', ')}</p>}
+        </div></div>
+      </details>
+    ))}
+  </div>
+</section>
+<style>
+  section { padding-bottom: var(--gap); scroll-margin-top: 3rem; }
+  h2 { margin-bottom: 2rem; }
+  .list { display: grid; gap: 0.75rem; }
+  details { border-radius: 1.75rem; background: var(--card); transition: background-color 400ms; }
+  details[open] { background: #272320; }
+  summary { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 0.25rem 1.5rem; min-height: 5.5rem; padding: 1.1rem clamp(1.25rem, 2.5vw, 2rem); border-radius: 1.75rem; line-height: 1.3; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  .who { display: grid; gap: 0.2rem; color: var(--dim); }
+  strong { color: var(--text); font-size: clamp(1.15rem, 1.8vw, 1.5rem); font-weight: 500; letter-spacing: -0.01em; }
+  .dates { color: var(--dim); white-space: nowrap; }
+  summary :global(.icon) { width: 2rem; height: 2rem; transition: transform 400ms var(--ease); }
+  details[open] summary :global(.icon) { transform: rotate(135deg); }
+
+  .answer { min-height: 0; overflow: hidden; }
+  .inner { display: grid; gap: 1.25rem; padding: 0.25rem clamp(1.25rem, 2.5vw, 2rem) 1.75rem; max-width: 70ch; font-size: 1.125rem; }
+  ul { display: grid; gap: 0.6rem; padding-left: 1.1rem; }
+  li::marker { color: var(--flame); }
+  .inner p { color: var(--glow); font-size: 1.0625rem; }
+
+  /* Opens and closes by height, while the answer slides in. Older browsers open it at once. */
+  details::details-content { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 400ms var(--ease), content-visibility 400ms allow-discrete; }
+  details[open]::details-content { grid-template-rows: 1fr; }
+  .inner { opacity: 0; transform: translateY(-0.75rem); transition: opacity 200ms, transform 400ms var(--ease); }
+  details[open] .inner { opacity: 1; transform: none; transition-delay: 60ms; }
+  @starting-style { details[open] .inner { opacity: 0; transform: translateY(-0.75rem); } }
+
+  @media (max-width: 40rem) {
+    summary { grid-template-columns: minmax(0, 1fr) auto; }
+    .dates { grid-row: 2; grid-column: 1; }
+    summary :global(.icon) { grid-row: 1 / span 2; grid-column: 2; }
+  }
+</style>

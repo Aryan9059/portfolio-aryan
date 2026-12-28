@@ -1,0 +1,16 @@
+---
+// The section the hero button grows into. Its heading lives in Hero.astro. Put the content in a `.cards` element.
+interface Props { id: string; labelledby: string }
+const { id, labelledby } = Astro.props;
+---
+<section id={id} aria-labelledby={labelledby}><div class="wrap"><slot /></div></section>
+<style>
+  section { position: relative; z-index: 1; margin-bottom: var(--gap); padding-block: 2rem clamp(3rem, 6vw, 5.5rem); border-radius: 0 0 clamp(2rem, 5vw, 4.5rem) clamp(2rem, 5vw, 4.5rem); background: var(--slate); }
+  /* The section starts on top of the pinned hero, see-through, and its cards slide over the heading. */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: scroll()) {
+      section { margin-top: calc(var(--stage) * -1); padding-top: calc(var(--stage) * 0.7); background: linear-gradient(#0000 calc(var(--stage) - 2px), var(--slate) 0); pointer-events: none; }
+      section :global(.cards) { pointer-events: auto; }
+    }
+  }
+</style>

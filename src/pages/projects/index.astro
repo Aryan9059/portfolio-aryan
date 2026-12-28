@@ -1,0 +1,41 @@
+---
+import Base from '../../layouts/Base.astro';
+import Flame from '../../components/Flame.astro';
+import Nav from '../../components/Nav.astro';
+import ProjectTile from '../../components/ProjectTile.astro';
+import Footer from '../../components/Footer.astro';
+import { projects } from '../../data/projects';
+---
+<Base title="All projects | Aryan Srivastava" description="Android apps, websites, games and tools by Aryan Srivastava, from Phi Launcher to a 3D driving simulator.">
+  <Nav back={{ href: '/', label: 'Back to the home page' }} />
+  <main id="main" class="wrap">
+    <span id="top"></span>
+    <header>
+      <div class="title"><h1>All projects</h1><Flame size="clamp(3rem, 10vw, 8.5rem)" alive /></div>
+      <p class="lede">Apps, websites, games and a few handy tools.</p>
+    </header>
+    <ul>{projects.map((p) => <li data-reveal><ProjectTile project={p} /></li>)}</ul>
+  </main>
+  <Footer />
+</Base>
+<script>
+  import '../../scripts/scroll';
+  import '../../scripts/reveal';
+</script>
+<style>
+  main { padding-top: clamp(7rem, 14vw, 11rem); padding-bottom: var(--gap); }
+  #top { position: absolute; top: 0; }
+  header { display: grid; gap: 1.25rem; margin-bottom: clamp(2.5rem, 5vw, 4.5rem); }
+  .title { display: flex; align-items: flex-end; gap: clamp(0.5rem, 2vw, 1.5rem); }
+  h1 { font-size: clamp(3rem, 9vw, 8rem); font-weight: 600; line-height: 1; letter-spacing: -0.035em; }
+  ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1rem, 1.8vw, 1.75rem); padding: 0; list-style: none; }
+  /* The first project leads, and the last one fills whatever is left of its row. */
+  @media (min-width: 64.01rem) {
+    li:first-child { grid-column: span 2; }
+    li:last-child:nth-child(3n) { grid-column: span 3; }
+    li:last-child:nth-child(3n + 1) { grid-column: span 2; }
+  }
+  @media (max-width: 64rem) { ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 40.01rem) and (max-width: 64rem) { li:last-child:nth-child(odd) { grid-column: span 2; } }
+  @media (max-width: 40rem) { ul { grid-template-columns: minmax(0, 1fr); } }
+</style>
