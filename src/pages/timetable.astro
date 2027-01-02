@@ -19,13 +19,13 @@ const rows = edges.slice(0, -1).map((from, i) => [from, edges[i + 1]]).filter(([
 const first = (from: number) => rows.findIndex((r) => r[0] === from) + 1;
 const last = (to: number) => rows.findIndex((r) => r[1] === to) + 1;
 ---
-<Base title={`Timetable | ${site.name}`} description={project.line} project={project}>
+<Base title={`Timetable | ${site.name}`} description={project.line}>
   <Nav back={{ href: '/projects/', label: 'All projects' }} />
   <main id="main" class="wrap">
     <span id="top"></span>
     <header>
-      <Buddy project={project} out><span data-goal="icon"><Logo project={project} loading="eager" /></span></Buddy>
-      <h1 data-goal="name">{project.name}</h1>
+      <Buddy project={project} out><span data-icon><Logo project={project} loading="eager" /></span></Buddy>
+      <h1>{project.name}</h1>
       <!-- Wide screens have the button up here, smaller ones below the table. -->
       <button class="btn grain save beside" type="button" data-save><Icon name="download" />Download</button>
       <p class="term">{term}</p>

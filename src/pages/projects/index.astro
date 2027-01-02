@@ -14,7 +14,7 @@ import { projects } from '../../data/projects';
       <div class="title"><h1>All projects</h1><Flame size="clamp(3rem, 10vw, 8.5rem)" alive /></div>
       <p class="lede">Apps, websites, games and a few handy tools.</p>
     </header>
-    <ul>{projects.map((p) => <li data-reveal><ProjectTile project={p} /></li>)}</ul>
+    <ul>{projects.map((p) => <li><ProjectTile project={p} /></li>)}</ul>
   </main>
   <Footer />
 </Base>

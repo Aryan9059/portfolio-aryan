@@ -37,8 +37,8 @@ Portfolio of Aryan Srivastava. It shares its stack, layout, type and motion with
 - The navigation is only on the home page. The project pages and the timetable have a back button instead.
 
 ## Between pages
-- Every link to another page of this website plays the same fire (`Wildfire.astro`, `wildfire.ts`): flames shoot up, the screen is charred, the flames die down on the new page. A project card adds its logo and name.
-- New tabs, reduced motion and visitors without JavaScript get normal links.
+- Loading comes before motion. Links are normal links: no script holds a page back, and nothing covers it when it arrives. Astro loads a page early when its link is pointed at or touched (`prefetch` in `astro.config.mjs`).
+- Content is never hidden until a script runs.
 - `/projects/`, `/projects/<id>/` and `/timetable/` are public addresses. Don't change them.
 
 ## Hosting

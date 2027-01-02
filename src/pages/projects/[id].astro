@@ -22,13 +22,13 @@ export function getStaticPaths() {
 interface Props { project: DescribedProject; next: Project }
 const { project: p, next } = Astro.props;
 ---
-<Base title={`${p.name}: ${p.kind} | ${site.name}`} description={p.line} project={p}>
+<Base title={`${p.name}: ${p.kind} | ${site.name}`} description={p.line}>
   <Nav back={{ href: '/projects/', label: 'All projects' }} />
   <main id="main" class="wrap">
     <span id="top"></span>
     <header>
-      <Buddy project={p} out><span data-goal="icon"><Logo project={p} loading="eager" /></span></Buddy>
-      <h1 data-goal="name">{p.name}</h1>
+      <Buddy project={p} out><span data-icon><Logo project={p} loading="eager" /></span></Buddy>
+      <h1>{p.name}</h1>
       <p class="kind">{p.kind}, {p.year}</p>
       <p class="about">{p.about}</p>
       <div class="links">
@@ -44,7 +44,7 @@ const { project: p, next } = Astro.props;
     </header>
 
     {p.id === 'phi-launcher' && (
-      <div class="shots grain" data-reveal>
+      <div class="shots grain">
         <Phone><Shot src={focus} alt="Focus mode: a plain black screen with a clock and six app names" sizes="(max-width: 40rem) 60vw, 19rem" /></Phone>
         <Phone><Shot src={home} alt="A warm home screen with a large clock between app shortcuts" sizes="(max-width: 40rem) 60vw, 19rem" /></Phone>
         <Phone><Shot src={widgets} alt="A page of see-through widgets with notes, screen time and music" sizes="(max-width: 40rem) 60vw, 19rem" /></Phone>
@@ -53,7 +53,7 @@ const { project: p, next } = Astro.props;
 
     <section aria-labelledby="does">
       <h2 id="does">What it does</h2>
-      <ul class="does">{p.does.map(([title, text]) => <li data-reveal><h3>{title}</h3><p>{text}</p></li>)}</ul>
+      <ul class="does">{p.does.map(([title, text]) => <li><h3>{title}</h3><p>{text}</p></li>)}</ul>
     </section>
 
     <section class="built" aria-labelledby="built">

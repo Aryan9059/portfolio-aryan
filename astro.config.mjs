@@ -8,6 +8,8 @@ export default defineConfig({
   site: host ? `https://${host}` : 'http://localhost:4330',
   trailingSlash: 'ignore',
   integrations: [sitemap()],
+  // Links load their page early, when pointed at or touched, so it opens at once.
+  prefetch: { prefetchAll: true },
   build: { inlineStylesheets: 'always' },
   devToolbar: { enabled: false },
 });

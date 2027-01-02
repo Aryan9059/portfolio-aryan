@@ -10,7 +10,7 @@ const { project: p, heading: Heading = 'h2' } = Astro.props;
 <article id={p.id} class:list={['card', p.id]}>
   <div class="top"><Buddy project={p}><span data-icon><Logo project={p} /></span></Buddy><span class="go"><Icon name="arrow_outward" /></span></div>
   <div class="text">
-    <Heading class="name"><a class="open" href={pathOf(p)}><span data-name>{p.name}</span></a></Heading>
+    <Heading class="name"><a class="open" href={pathOf(p)}><span>{p.name}</span></a></Heading>
     <p>{p.line}</p>
     <p class="kind">{p.kind}, {p.year}</p>
   </div>

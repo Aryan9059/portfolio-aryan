@@ -1,10 +1,8 @@
 ---
 import '../styles/global.css';
-import Wildfire from '../components/Wildfire.astro';
 import { site } from '../data/site';
-import type { Project } from '../data/projects';
-interface Props { title?: string; description?: string; noindex?: boolean; /** On a project's own page: its logo and name take part in the change between pages. */ project?: Project }
-const { title = site.title, description = site.description, noindex = false, project } = Astro.props;
+interface Props { title?: string; description?: string; noindex?: boolean; }
+const { title = site.title, description = site.description, noindex = false } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const home = new URL('/', Astro.site).href;
 const image = new URL('/share.png', Astro.site).href;
@@ -43,22 +41,13 @@ const jsonLd = {
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Fire can be cute too. Aryan Srivastava." />
     <meta name="twitter:card" content="summary_large_image" />
-    <script is:inline>
-      document.documentElement.classList.add('js');
-      // Coming from another page of this website: start covered. See scripts/wildfire.ts.
-      try {
-        const fire = sessionStorage.getItem('fire');
-        if (fire) document.documentElement.classList.add('arriving', fire);
-        sessionStorage.removeItem('fire');
-      } catch {}
-    </script>
+    <script is:inline>document.documentElement.classList.add('js');</script>
     <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
     <slot name="head" />
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
     <slot />
-    <Wildfire project={project} />
     <script>import '../scripts/spirit';</script>
   </body>
 </html>

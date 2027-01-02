@@ -93,11 +93,6 @@ html:not(:has([data-nav])) { --rail: 0rem; --bar: 0rem; scroll-padding-bottom: 0
   a, button, summary, label { cursor: url(/cursor-lit.svg) 3 3, url(/cursor-lit.png) 3 3, pointer; }
 }
 
-/* Entrances: only with JavaScript on, and only where motion is welcome. */
-@media (prefers-reduced-motion: no-preference) {
-  .js [data-reveal] { opacity: 0; transform: translateY(20px); transition: opacity 450ms var(--ease), transform 450ms var(--ease); }
-  .js [data-reveal].in { opacity: 1; transform: none; }
-}
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }

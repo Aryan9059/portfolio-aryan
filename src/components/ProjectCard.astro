@@ -19,7 +19,7 @@ const shots = p.id === 'phi-launcher';
   {shots && <div class="peek" aria-hidden="true"><div class="tilt"><Phone><Shot src={home} sizes="56vw" /></Phone></div></div>}
   <div class="body">
     <Buddy project={p}><span data-icon><Logo project={p} /></span></Buddy>
-    <h3><a class="open" href={pathOf(p)}><span data-name>{p.name}</span><span class="go"><Icon name="arrow_outward" /></span></a></h3>
+    <h3><a class="open" href={pathOf(p)}><span>{p.name}</span><span class="go"><Icon name="arrow_outward" /></span></a></h3>
     <p>{p.line}</p>
     {p.store ? <div class="links"><PlayBadge href={p.store} app={p.name} /></div> : <p class="kind">{p.kind}, {p.year}</p>}
   </div>
