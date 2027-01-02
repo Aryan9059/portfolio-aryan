@@ -29,16 +29,17 @@ Portfolio of Aryan Srivastava. It shares its stack, layout, type and motion with
 
 ## Content
 - Everything lives in `src/data/`. A new project is an entry in `projects.ts` and a logo in `src/assets/logos/<id>`.
+- A project with a `page` in `projects.ts` lives on this website: its card opens it, and it has no description page. The timetable (`/timetable/`) is the only one. Its classes, rooms and teachers are in `src/data/timetable.ts`. Each subject a student takes has its own dark fire colour (`--tone` in `timetable.astro`), and only the class that is on now is bright.
 - Cards show real screenshots or none at all, never drawn stand-ins. Only Phi Launcher has them now (`ProjectCard.astro`).
 - No downloads, revenue or CGPA in the About section.
 - Plain language, no invented numbers. Check facts against the project itself.
 
-- The navigation is only on the home page. The project pages have a back button instead.
+- The navigation is only on the home page. The project pages and the timetable have a back button instead.
 
 ## Between pages
 - Every link to another page of this website plays the same fire (`Wildfire.astro`, `wildfire.ts`): flames shoot up, the screen is charred, the flames die down on the new page. A project card adds its logo and name.
 - New tabs, reduced motion and visitors without JavaScript get normal links.
-- `/projects/` and `/projects/<id>/` are public addresses. Don't change them.
+- `/projects/`, `/projects/<id>/` and `/timetable/` are public addresses. Don't change them.
 
 ## Hosting
 - Vercel, set up in `vercel.json`. The address comes from `VERCEL_PROJECT_PRODUCTION_URL`.

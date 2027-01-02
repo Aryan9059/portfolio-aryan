@@ -1,7 +1,7 @@
 import type { Mood } from '../flame';
 
-export interface Project {
-  /** Also the address (`/projects/<id>/`) and the file name of the logo in `src/assets/logos/`. */
+interface Card {
+  /** Also the address (`/projects/<id>/`, unless the project has a `page`) and the file name of the logo in `src/assets/logos/`. */
   id: string;
   name: string;
   /** What it is, in two or three words. */
@@ -17,6 +17,15 @@ export interface Project {
   featured?: boolean;
   /** Google Play link, shown as the official badge. */
   store?: string;
+  /** Logo width inside its tile, in percent. 100 is for app icons with their own background. */
+  logo?: number;
+  /** An SVG logo in `public/logos/`, or no logo at all: then the tile shows the first letter. */
+  logoType?: 'svg' | 'letter';
+}
+
+/** A project with a description page at `/projects/<id>/`. */
+export interface DescribedProject extends Card {
+  page?: undefined;
   /** The first link is the main button. */
   links: { text: string; href: string }[];
   /** Shown when there is nothing to link to yet. */
@@ -25,11 +34,14 @@ export interface Project {
   does: [title: string, text: string][];
   built: string[];
   tools: string[];
-  /** Logo width inside its tile, in percent. 100 is for app icons with their own background. */
-  logo?: number;
-  /** An SVG logo in `public/logos/`, or no logo at all: then the tile shows the first letter. */
-  logoType?: 'svg' | 'letter';
 }
+
+/** A project that lives on this website. Its card opens it directly, so it has no description page. */
+export interface OwnPageProject extends Card {
+  page: string;
+}
+
+export type Project = DescribedProject | OwnPageProject;
 
 /** The whole site reads this list, in this order. To add a project, add an entry and its logo. */
 export const projects: Project[] = [
@@ -146,13 +158,23 @@ export const projects: Project[] = [
     logo: 100,
   },
   {
+    id: 'timetable',
+    name: 'Timetable',
+    kind: 'Class timetable',
+    year: '2027',
+    line: 'Pick your electives and see your own week. For 6th semester IT and IT-BI at IIIT Allahabad.',
+    featured: true,
+    page: '/timetable/',
+    logo: 58,
+    logoType: 'svg',
+  },
+  {
     id: 'pixelfi',
     name: 'PixelFi',
     kind: 'Finance platform',
     mood: 'focus',
     year: '2024',
     line: 'A live portfolio tracker with price predictions, built from five small services.',
-    featured: true,
     links: [
       { text: 'Open PixelFi', href: 'https://pixel-fi-one.vercel.app/' },
       { text: 'See the code', href: 'https://github.com/Aryan9059/pixelfi' },
@@ -405,3 +427,6 @@ export const projects: Project[] = [
 ];
 
 export const featured = projects.filter((p) => p.featured);
+
+/** Where a project's card leads. */
+export const pathOf = (p: Project) => p.page ?? `/projects/${p.id}/`;

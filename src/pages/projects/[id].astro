@@ -9,16 +9,17 @@ import Phone from '../../components/Phone.astro';
 import PlayBadge from '../../components/PlayBadge.astro';
 import ProjectTile from '../../components/ProjectTile.astro';
 import Shot from '../../components/Shot.astro';
-import { projects, type Project } from '../../data/projects';
+import { projects, type DescribedProject, type Project } from '../../data/projects';
 import { site } from '../../data/site';
 import focus from '../../assets/shots/focus-mode.webp';
 import home from '../../assets/shots/spaces-3.webp';
 import widgets from '../../assets/shots/styles-3.webp';
 
 export function getStaticPaths() {
-  return projects.map((project, i) => ({ params: { id: project.id }, props: { project, next: projects[(i + 1) % projects.length] } }));
+  // A project with its own page has no description page, but it can still be the next one.
+  return projects.flatMap((project, i) => (project.page ? [] : [{ params: { id: project.id }, props: { project, next: projects[(i + 1) % projects.length] } }]));
 }
-interface Props { project: Project; next: Project }
+interface Props { project: DescribedProject; next: Project }
 const { project: p, next } = Astro.props;
 ---
 <Base title={`${p.name}: ${p.kind} | ${site.name}`} description={p.line} project={p}>

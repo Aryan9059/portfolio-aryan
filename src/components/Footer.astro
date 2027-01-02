@@ -1,6 +1,6 @@
 ---
 import Blaze from './Blaze.astro';
-import { featured } from '../data/projects';
+import { featured, pathOf } from '../data/projects';
 import { site } from '../data/site';
 ---
 <footer id="contact">
@@ -10,7 +10,7 @@ import { site } from '../data/site';
       <p class="lede">A project, a question or an idea that needs a spark: write to me.</p>
       <a class="btn" href={`mailto:${site.email}`}>{site.email}</a>
     </div>
-    <nav aria-label="Projects"><h3>Work</h3>{featured.map((p) => <a href={`/projects/${p.id}/`}>{p.name}</a>)}<a href="/projects/">All projects</a></nav>
+    <nav aria-label="Projects"><h3>Work</h3>{featured.map((p) => <a href={pathOf(p)}>{p.name}</a>)}<a href="/projects/">All projects</a></nav>
     <nav aria-label="Elsewhere"><h3>Elsewhere</h3>{site.links.map((l) => <a href={l.href}>{l.text}</a>)}</nav>
     <p class="legal">© 2026 {site.name}</p>
   </div>

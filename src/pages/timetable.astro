@@ -1,0 +1,331 @@
+---
+import Base from '../layouts/Base.astro';
+import Buddy from '../components/Buddy.astro';
+import Footer from '../components/Footer.astro';
+import Icon from '../components/Icon.astro';
+import Logo from '../components/Logo.astro';
+import Nav from '../components/Nav.astro';
+import { projects } from '../data/projects';
+import { choices, courses, defaults, groups, term, week, type CourseId } from '../data/timetable';
+import { site } from '../data/site';
+
+const project = projects.find((p) => p.id === 'timetable')!;
+const list = Object.entries(courses);
+const clock = (t: number) => `${((Math.floor(t) + 11) % 12) + 1}:${t % 1 ? '30' : '00'}`;
+// A row for every stretch of time in which some class is on. The script joins the ones that a student's own classes don't tell apart.
+const every = week.flatMap(([, slots]) => slots);
+const edges = [...new Set(every.flatMap((s) => [s.from, s.to]))].sort((a, b) => a - b);
+const rows = edges.slice(0, -1).map((from, i) => [from, edges[i + 1]]).filter(([from, to]) => every.some((s) => s.from <= from && s.to >= to));
+const first = (from: number) => rows.findIndex((r) => r[0] === from) + 1;
+const last = (to: number) => rows.findIndex((r) => r[1] === to) + 1;
+---
+<Base title={`Timetable | ${site.name}`} description={project.line} project={project}>
+  <Nav back={{ href: '/projects/', label: 'All projects' }} />
+  <main id="main" class="wrap">
+    <span id="top"></span>
+    <header>
+      <Buddy project={project} out><span data-goal="icon"><Logo project={project} loading="eager" /></span></Buddy>
+      <h1 data-goal="name">{project.name}</h1>
+      <!-- Wide screens have the button up here, smaller ones below the table. -->
+      <button class="btn grain save beside" type="button" data-save><Icon name="download" />Download</button>
+      <p class="term">{term}</p>
+    </header>
+
+    <form class="pick" data-pick autocomplete="off">
+      <!-- A sheet at the bottom on phones. Wider screens show what is in it right here. -->
+      <dialog class="sheet" data-sheet tabindex="-1" aria-label="Your classes">
+        <div class="grab" data-grab><i></i><p class="title">Your classes</p></div>
+        <div class="main" data-main data-lenis-prevent>
+          <fieldset>
+            <legend>Branch</legend>
+            <div class="switch">
+              <label><input type="radio" name="branch" value="it" checked /><span>IT</span></label>
+              <label><input type="radio" name="branch" value="itbi" /><span>IT-BI</span></label>
+            </div>
+          </fieldset>
+          <div class="list">
+            {choices.map((group) => (
+              <div class="field" data-field={group}>
+                <button class="trigger" type="button" data-trigger aria-haspopup="dialog" aria-expanded="false">
+                  <span class="label" id={`${group}-label`}>{groups[group]}</span>
+                  <span class="box">
+                    <span data-value>{courses[defaults[group]].name}</span>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5" /></svg>
+                  </span>
+                </button>
+                <!-- A dropdown on wide screens. On phones, a page of the sheet. -->
+                <dialog class="menu" popover="auto" data-menu aria-labelledby={`${group}-label`}>
+                  <div class="grab" data-grab><i></i><p><button type="button" data-back aria-label="Back"><Icon name="arrow_back" /></button>{groups[group]}</p></div>
+                  <div class="options" role="radiogroup" aria-labelledby={`${group}-label`} data-lenis-prevent>
+                    {list.filter(([, c]) => c.group === group).map(([id, c]) => (
+                      <label class="option"><input type="radio" name={group} value={id} checked={id === defaults[group]} /><span>{c.name}</span><Icon name="check" /></label>
+                    ))}
+                  </div>
+                </dialog>
+              </div>
+            ))}
+          </div>
+        </div>
+      </dialog>
+    </form>
+
+    <section aria-labelledby="week">
+      <h2 id="week" class="sr">The week</h2>
+      <div class="tabs" role="group" aria-label="Day">
+        {week.map(([day]) => <button type="button" data-tab aria-label={day}>{day.slice(0, 3)}</button>)}
+      </div>
+      <div class="week" data-week style={`--rows:${rows.map(([from, to]) => `${to - from}fr`).join(' ')}`}>
+        {rows.map(([from, to], i) => <p class="line" data-line data-start={from} data-end={to} data-label={clock(to)} style={`grid-row:${i + 2}`} aria-hidden="true"><span>{clock(from)} to <span data-until>{clock(to)}</span></span></p>)}
+        {week.map(([day, slots], i) => (
+          <section class="day" data-day style={`--column:${i + 2}`} aria-labelledby={`day-${i}`}>
+            <h3 id={`day-${i}`}>{day}</h3>
+            <ol>
+              {slots.map((s) => (
+                <li class="slot" data-from={s.from} data-to={s.to} style={`grid-row:${first(s.from)} / ${last(s.to) + 1};--hours:${s.to - s.from}`}>
+                  <p class="time">{clock(s.from)} to {clock(s.to)}</p>
+                  <div class="cell">
+                    <p class="warning">Clash</p>
+                    {s.classes.flatMap(([kind, rooms]) => (Object.entries(rooms) as [CourseId, string][]).map(([id, room]) => (
+                      <article class:list={['class', { on: courses[id].group === 'all' }]} data-course={id} data-group={courses[id].group}>
+                        <h4>{courses[id].name}</h4>
+                        <p>{kind}, <span class="room">{room || 'room not listed'}</span></p>
+                      </article>
+                    )))}
+                  </div>
+                </li>
+              ))}
+            </ol>
+            <p class="empty">No classes with these choices.</p>
+          </section>
+        ))}
+      </div>
+      <div class="actions">
+        <!-- Phones: the menus are in a sheet that this opens. -->
+        <button class="btn quiet edit" type="button" data-edit aria-haspopup="dialog"><Icon name="edit" />Edit</button>
+        <button class="btn grain save below" type="button" data-save><Icon name="download" />Download</button>
+      </div>
+    </section>
+
+    <section aria-labelledby="courses">
+      <h2 id="courses">Courses</h2>
+      <ul class="courses">
+        {list.map(([id, c]) => (
+          <li class:list={[{ on: c.group === 'all' }]} data-course={id} data-group={c.group}><h3>{c.name}</h3><p>{c.teacher}</p><p class="group">{groups[c.group]}</p></li>
+        ))}
+      </ul>
+    </section>
+  </main>
+  <Footer />
+</Base>
+<script>
+  import '../scripts/scroll';
+  import '../scripts/reveal';
+  import '../scripts/timetable';
+</script>
+<style>
+  main { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(2.5rem, 4vw, 3.5rem); padding-top: clamp(6.5rem, 9vw, 8rem); padding-bottom: var(--gap); }
+  #top { position: absolute; top: 0; }
+  header { display: grid; justify-items: start; gap: 0.75rem; --tile: clamp(4.5rem, 7vw, 6rem); --tile-bg: var(--card); }
+  header > :global(.buddy) { margin-bottom: 0.75rem; }
+  h1 { font-size: clamp(2.75rem, 8vw, 6rem); font-weight: 600; line-height: 1; letter-spacing: -0.035em; }
+  .term { color: var(--flame); font-size: 1.125rem; }
+  ol, ul { padding: 0; list-style: none; }
+
+  /* Without JavaScript the page lists every class, so there is nothing to pick. */
+  :global(html:not(.js)) :is(.pick, .tabs, .save, .edit) { display: none; }
+  :global(.js) [data-course]:not(:global(.on)), :global(.js) .slot:not(:has(:global(.on))) { display: none; }
+
+  .pick { display: grid; grid-template-columns: auto minmax(0, 1.4fr) repeat(2, minmax(0, 1.2fr)) minmax(0, 0.75fr); gap: 1rem; }
+  fieldset { min-width: 0; padding: 0; border: 0; }
+  legend, .label { display: block; margin-bottom: 0.5rem; padding: 0; color: var(--dim); font-size: 1rem; }
+  .switch { display: flex; height: 3.5rem; padding: 0.3rem; border-radius: 1.75rem; background: var(--card); }
+  .switch label { position: relative; flex: 1; }
+  .switch input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: inherit; }
+  .switch span { display: grid; place-items: center; height: 100%; padding-inline: 1.4rem; border-radius: 1.45rem; white-space: nowrap; transition: background-color 180ms, color 180ms; }
+  .switch input:checked + span { background: var(--glow); color: #000; font-weight: 550; }
+  .switch input:focus-visible + span { outline: 3px solid var(--glow); outline-offset: 5px; }
+  .trigger { display: grid; grid-template-columns: minmax(0, 1fr); width: 100%; padding: 0; text-align: left; }
+  .box { display: flex; align-items: center; gap: 0.5rem; height: 3.5rem; padding: 0 1rem 0 1.25rem; border-radius: 1.75rem; background: var(--card); font-size: 1rem; transition: background-color 180ms; }
+  .box span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .box svg { flex: none; width: 1.5rem; fill: none; stroke: var(--glow); stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; transition: transform 260ms var(--ease); }
+  .trigger[aria-expanded='true'] .box { background: #35241a; }
+  .trigger[aria-expanded='true'] svg { transform: rotate(180deg); }
+  @media (hover: hover) { .trigger:hover .box { background: #35241a; } }
+  .edit { display: none; }
+
+  .menu { --from: translateY(-0.6rem) scale(0.96); flex-direction: column; max-width: none; height: auto; overflow: clip; padding: 0; border: 1px solid var(--line); background: var(--card); color: var(--text); opacity: 0; transform: var(--from); transition: opacity 200ms, transform 300ms var(--ease), display 300ms allow-discrete, overlay 300ms allow-discrete; }
+  .menu:popover-open { display: flex; opacity: 1; transform: none; animation: drop 300ms var(--ease); }
+  .menu[open] { display: flex; opacity: 1; transform: none; animation: sheet 420ms var(--ease); }
+  @keyframes drop { from { opacity: 0; transform: var(--from); } }
+  @keyframes sheet { from { transform: var(--from); } }
+  @keyframes dim { from { opacity: 0; } }
+  .options { display: grid; gap: 0.15rem; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0.4rem; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+  .option { position: relative; display: flex; align-items: center; gap: 0.75rem; min-height: 2.75rem; padding: 0.5rem 0.9rem; border-radius: 1.1rem; line-height: 1.25; transition: background-color 150ms; -webkit-tap-highlight-color: transparent; }
+  .option input { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; pointer-events: none; }
+  .option span { flex: 1; }
+  .option :global(.icon) { color: var(--glow); stroke: currentColor; stroke-width: 24; opacity: 0; transform: scale(0.5); transition: opacity 150ms, transform 250ms var(--ease); }
+  .option:has(input:checked) { background: #35241a; color: var(--glow); font-weight: 550; }
+  .option:has(input:checked) :global(.icon) { opacity: 1; transform: none; }
+  .option:has(input:focus-visible) { outline: 2px solid var(--glow); outline-offset: -2px; }
+  .option:active { background: #ffffff1f; }
+  @media (hover: hover) { .option:not(:has(input:checked)):hover { background: #ffffff14; } }
+
+  /* The script sets where the dropdown goes: right below its button, and it scrolls along with the page. */
+  @media (min-width: 40.01rem) {
+    .sheet, .main, .list { display: contents; }
+    .menu { position: absolute; z-index: 5; inset: var(--y, 0) auto auto var(--x, 0); width: max(var(--w, 0px), 20rem); max-height: var(--room, 26rem); border-radius: 1.5rem; transform-origin: 50% 0; box-shadow: 0 1.5rem 3rem #000c; }
+    .grab { display: none; }
+  }
+
+  /* Phones: one sheet, laid out like Android's settings. Each list of options is a page that slides across it. */
+  @media (max-width: 40rem) {
+    .pick { display: contents; }
+    :global(.js) .edit { display: inline-flex; }
+    .actions { display: flex; gap: 0.75rem; }
+    .edit { min-height: 4rem; padding-inline: 1.5rem; border-radius: 2rem; font-size: 1.125rem; }
+
+    /* The script sets the height to that of the open page. It is the one thing here that moves and isn't a transform. */
+    .sheet { --from: translateY(100%); --sheet: #161210; --row: #2a231f; --move: cubic-bezier(0.2, 0, 0, 1); position: fixed; inset: auto 0 0; flex-direction: column; width: 100%; max-width: none; max-height: 88dvh; overflow: clip; padding: 0; border: 0; border-radius: 1.75rem 1.75rem 0 0; background: var(--sheet); color: var(--text); transform: var(--from); transition: transform 420ms var(--ease), height 400ms var(--move), display 420ms allow-discrete, overlay 420ms allow-discrete; }
+    .sheet:focus { outline: none; }
+    .sheet[open] { display: flex; transform: none; animation: sheet 420ms var(--ease); }
+    .sheet::backdrop { background: #000; opacity: 0; }
+    .sheet[open]::backdrop { opacity: 0.65; }
+    .grab { flex: none; padding: 0.75rem 1.5rem 0.75rem; touch-action: none; user-select: none; }
+    .grab i { display: block; width: 2.25rem; height: 0.25rem; margin: 0 auto 1rem; border-radius: 1rem; background: #8a7d72; }
+    .grab p { display: flex; align-items: center; gap: 0.5rem; min-height: 3rem; font-size: 1.5rem; font-weight: 550; line-height: 1.2; }
+    .grab button { display: grid; place-items: center; width: 3rem; height: 3rem; margin-left: -0.5rem; border-radius: 50%; background: var(--row); }
+
+    .main { flex: 1; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; padding: 0 1rem calc(1rem + env(safe-area-inset-bottom)); }
+    fieldset { margin-bottom: 1.25rem; }
+    legend { padding-inline: 0.5rem; color: var(--flame); }
+    .list, .options { display: grid; align-content: start; gap: 2px; }
+    .trigger, .option { background: var(--row); border-radius: 0.35rem; }
+    .field:first-child .trigger, .option:first-child { border-top-left-radius: 1.5rem; border-top-right-radius: 1.5rem; }
+    .field:last-child .trigger, .option:last-child { border-bottom-left-radius: 1.5rem; border-bottom-right-radius: 1.5rem; }
+    .trigger { gap: 0.15rem; min-height: 4.5rem; align-content: center; padding: 0.75rem 1.25rem; }
+    .label { margin: 0; color: var(--text); font-size: 1.125rem; line-height: 1.3; }
+    .box, .trigger[aria-expanded='true'] .box { height: auto; padding: 0; background: none; color: var(--dim); font-size: 1rem; line-height: 1.35; }
+    .box span { white-space: normal; }
+    .box svg { display: none; }
+
+    /* Material's shared axis: the next page comes from the right while this one leaves to the left. One is gone before the other shows. */
+    .menu { position: absolute; z-index: 1; inset: 0; display: flex; width: auto; max-height: none; border: 0; border-radius: 0; background: none; transform: translateX(5rem); visibility: hidden; transition: transform 400ms var(--move), opacity 90ms linear, visibility 0s 90ms; }
+    .title, fieldset, .trigger, .field:global(.shown) .menu { opacity: 1; transform: none; visibility: visible; transition: transform 400ms var(--move), opacity 210ms 90ms linear, visibility 0s; }
+    .sheet:global(.deep) :is(.title, fieldset, .trigger) { opacity: 0; transform: translateX(-5rem); visibility: hidden; transition: transform 400ms var(--move), opacity 90ms linear, visibility 0s 90ms; }
+    /* The sheet's own handle stays where it is. */
+    .menu .grab i { visibility: hidden; }
+    .options { flex: 1; padding: 0 1rem calc(1rem + env(safe-area-inset-bottom)); }
+    .option { min-height: 3.5rem; gap: 1.1rem; padding: 0.75rem 1.25rem; font-size: 1.0625rem; }
+    /* Android's radio button, in place of the tick. */
+    .option::before { content: ''; flex: none; width: 1.25rem; height: 1.25rem; border: 2px solid var(--dim); border-radius: 50%; }
+    .option:has(input:checked) { background: var(--row); color: var(--text); font-weight: 400; }
+    .option:has(input:checked)::before { border: 0.375rem solid var(--glow); }
+    .option :global(.icon) { display: none; }
+  }
+  @media (max-width: 40rem) and (prefers-reduced-motion: no-preference) {
+    .sheet::backdrop { transition: opacity 300ms, display 420ms allow-discrete, overlay 420ms allow-discrete; }
+    .sheet[open]::backdrop { animation: dim 300ms; }
+  }
+
+  /* IT-BI has no Elective 1, so its menu goes, and Elective 2 leads the list. */
+  .pick:has(input[value='itbi']:checked) [data-field='elective1'] { display: none; }
+  /* Smaller windows: the branch gets a row of its own, so the names of the courses fit. */
+  @media (min-width: 64.01rem) and (max-width: 80rem) {
+    .pick { grid-template-columns: minmax(0, 1.46fr) minmax(0, 1.2fr) minmax(0, 1.24fr) minmax(0, 0.74fr); column-gap: 0.75rem; }
+    fieldset { grid-column: 1 / -1; justify-self: start; }
+    .pick:has(input[value='itbi']:checked) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @media (min-width: 80.01rem) { .pick:has(input[value='itbi']:checked) { grid-template-columns: auto repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 40rem) { .pick:has(input[value='itbi']:checked) [data-field='elective2'] .trigger { border-top-left-radius: 1.5rem; border-top-right-radius: 1.5rem; } }
+
+  /* The table: a rounded frame, with the days and the times on a warmer ground. Every class fills its cell. */
+  .week { --head: #35241a; }
+  /* A colour for every subject of a student, from the parts of a fire. They are dark, so the class that is on now still stands out.
+     The light ones are for the picture to download. */
+  [data-course='da'] { --tone: #7d2013; --light: #ffd0c2; } /* ember */
+  [data-course='be'] { --tone: #544a42; --light: #e8dfd7; } /* ash */
+  [data-group='itbi'] { --tone: #27425e; --light: #d0e3f5; } /* the blue foot of a flame */
+  [data-group='elective1'] { --tone: #8a430a; --light: #ffd9b0; } /* orange */
+  [data-group='elective2'] { --tone: #7d2449; --light: #fbd0e0; } /* hot coal */
+  [data-group='minor'] { --tone: #6b5600; --light: #f7e59c; } /* gold */
+  [data-group='language'] { --tone: #4d2b62; --light: #e5d5f3; } /* dusk */
+  h4 { font-size: 1rem; font-weight: 550; line-height: 1.2; letter-spacing: -0.01em; }
+  .class { display: grid; align-content: center; gap: 0.15rem; flex: 1; min-width: 0; padding: 0.6rem 0.9rem; background: var(--tone); }
+  .class p { color: #f3e6da; font-size: 0.9375rem; line-height: 1.3; }
+  .room { white-space: nowrap; }
+  .cell { display: flex; flex-direction: column; min-width: 0; background: var(--card); }
+  .warning { display: none; padding: 0.4rem 0.9rem; color: var(--flame); font-size: 0.9375rem; font-weight: 550; line-height: 1.3; }
+  .slot:global(.clash) .warning { display: block; }
+  .slot:global(.clash) .class { box-shadow: inset 0 0 0 1.5px var(--flame); }
+  /* The class that is on right now burns. The light side of the fire reaches further on a small card. */
+  .slot:global(.now) .class { background: radial-gradient(150% 170% at 8% 0, #ffc27a 0, #ff8a3d 60%, #f0702a 100%); color: #000; }
+  .slot:global(.now) .class p { color: #000; }
+  .empty { display: none; color: var(--dim); }
+  /* As large as the button on the home page, with the fire and the grain of the Phi Launcher card. */
+  .save { position: relative; gap: 0.75rem; min-height: 4rem; padding: 0.6rem 1.75rem 0.6rem 0.7rem; overflow: clip; border-radius: 2rem; background: radial-gradient(150% 170% at 8% 0, #ffc27a 0, #ff8a3d 45%, #e2480f 100%); font-size: 1.125rem; }
+  .save :global(.icon) { z-index: 1; width: 2.75rem; height: 2.75rem; padding: 0.6rem; border-radius: 50%; background: #000; color: var(--glow); stroke: currentColor; stroke-width: 20; }
+  /* Pointing at it draws an outline. It doesn't grow like the other buttons. */
+  @media (hover: hover) { .save:hover { transform: none; outline: 2px solid var(--glow); outline-offset: 4px; } }
+  .actions { margin-top: 2rem; }
+  .save.beside { display: none; }
+  .save:disabled { opacity: 0.6; }
+
+  .courses { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: 0 clamp(1.5rem, 3vw, 3rem); }
+  .courses li { padding-block: 1.25rem; border-top: 1px solid var(--line); }
+  .courses h3 { margin-bottom: 0.35rem; font-size: 1.25rem; line-height: 1.2; }
+  /* The same colour as in the table. */
+  .courses h3::before { content: ''; display: inline-block; width: 0.8em; height: 0.8em; margin-right: 0.5em; border-radius: 30%; background: var(--tone); vertical-align: -0.04em; }
+  .courses .group { color: var(--dim); }
+  #courses { margin-bottom: clamp(1.5rem, 3vw, 2.5rem); }
+
+  /* Wide screens: the whole week. Every day shares the rows, so equal times line up. */
+  @media (min-width: 64.01rem) {
+    header { grid-template-columns: minmax(0, 1fr) auto; }
+    header > :global(*) { grid-column: 1; }
+    header > .save.beside { grid-column: 2; grid-row: 2; align-self: center; }
+    :global(.js) .save.beside { display: inline-flex; }
+    .save.below { display: none; }
+    .tabs { display: none; }
+    /* One hour is one `fr`, so it is as tall everywhere, and two hours are twice that. The fullest cell decides how tall. */
+    .week { position: relative; isolation: isolate; display: grid; grid-template-columns: 9rem repeat(5, minmax(0, 1fr)); grid-template-rows: auto var(--rows); overflow: clip; border: 1px solid var(--line); border-radius: 1.75rem; }
+    .week::before, .week::after { content: ''; z-index: -1; background: var(--head); }
+    .week::before { grid-area: 1 / 1 / 2 / -1; border-bottom: 1px solid var(--line); }
+    .week::after { grid-area: 2 / 1 / -1 / 2; }
+    .line + .line { border-top: 1px solid var(--line); }
+    .line { grid-column: 1; display: flex; min-height: 3.25rem; align-items: center; justify-content: center; padding-inline: 0.5rem; text-align: center; text-wrap: balance; color: var(--glow); font-size: 0.9375rem; }
+    .line[hidden] { display: none; }
+    .day { grid-column: var(--column); grid-row: 1 / -1; display: grid; grid-template-rows: subgrid; border-left: 1px solid var(--line); }
+    .day h3 { padding: 0.7rem 0.5rem; color: var(--glow); font-size: 1.0625rem; font-weight: 550; line-height: 1.3; text-align: center; }
+    .day:global(.today) h3 { background: var(--glow); color: #000; }
+    .day ol { grid-row: 2 / -1; display: grid; grid-template-rows: subgrid; }
+    /* Only classes have a line above and below, so the empty cells of a day run together. The days stay apart. */
+    .slot { display: grid; min-width: 0; box-shadow: 0 -1px var(--line), 0 1px var(--line); }
+    /* The rows already show the time. This one is for screen readers. */
+    .time { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  }
+  @media (max-width: 64rem) {
+    .pick { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    fieldset { grid-column: 1 / -1; }
+    .switch { max-width: 22rem; }
+    .line { display: none; }
+    .tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.4rem; margin-bottom: 1.5rem; }
+    .tabs button { min-height: 3rem; border-radius: 1.5rem; background: var(--card); transition: background-color 180ms, color 180ms; }
+    .tabs button:global(.today) { color: var(--flame); }
+    .tabs button[aria-pressed='true'] { background: var(--glow); color: #000; font-weight: 550; }
+    :global(.js) .day:not(:global(.open)) { display: none; }
+    .day + .day { margin-top: 2.5rem; }
+    :global(.js) .day + .day { margin-top: 0; }
+    .day h3 { margin-bottom: 1rem; font-size: 1.75rem; }
+    .day:global(.today) h3 { color: var(--flame); }
+    /* The gaps show the colour behind them, as the lines between the rows. */
+    .day ol { display: grid; grid-template-rows: var(--day, none); gap: 1px; overflow: clip; border: 1px solid var(--line); border-radius: 1.5rem; background: var(--line); }
+    .slot { grid-row: auto !important; display: grid; grid-template-columns: 7.75rem minmax(0, 1fr); min-height: calc(var(--hours) * 4.5rem); background: #000; }
+    .time { display: grid; place-items: center; padding-inline: 0.4rem; text-align: center; text-wrap: balance; background: var(--head); color: var(--glow); font-size: 0.9375rem; }
+    .class { padding: 0.8rem 1.1rem; }
+    .warning { padding-inline: 1.1rem; }
+    h4 { font-size: 1.0625rem; }
+    :global(.js) .day:not(:has(:global(.on))) ol { display: none; }
+    :global(.js) .day:not(:has(:global(.on))) .empty { display: block; }
+  }
+  @media (max-width: 40rem) { .switch { max-width: none; } .pick { grid-template-columns: minmax(0, 1fr); } .save { gap: 0.5rem; flex: 1; padding-inline: 1.5rem; } .save :global(.icon) { width: 1.75rem; height: 1.75rem; padding: 0; background: none; color: #000; } }
+</style>
